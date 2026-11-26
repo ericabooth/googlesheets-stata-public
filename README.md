@@ -38,6 +38,12 @@ googlesheets addsheet,    spreadsheet("...") title("New tab")
 ## Install
 
 ```stata
+ssc install googlesheets
+```
+
+To install the development version from this repository instead:
+
+```stata
 net install googlesheets, from("https://raw.githubusercontent.com/ericabooth/googlesheets-stata-public/main/") replace force
 help googlesheets
 ```
