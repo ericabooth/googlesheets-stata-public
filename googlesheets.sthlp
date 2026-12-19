@@ -300,7 +300,7 @@ as numbers (USER_ENTERED parsing applies, so Sheets stores them as numeric).{p_e
 {phang}{cmd}    legendpos(NONE)                                           ///{p_end}
 {phang}{cmd}    targetsheet("Auto") anchor(O15) width(640) height(360){p_end}
 
-{phang}Multi-series example (price by gear ratio and weight):{p_end}
+{phang}Scatter of one series (price against gear ratio):{p_end}
 
 {phang}{cmd}googlesheets addchart using "$SS", sheet("Auto") type(scatter) ///{p_end}
 {phang}{cmd}    domain(K2:K75)                                             ///{p_end}
@@ -311,8 +311,8 @@ as numbers (USER_ENTERED parsing applies, so Sheets stores them as numeric).{p_e
 {phang}{cmd}    legendpos(NONE)                                            ///{p_end}
 {phang}{cmd}    targetsheet("Auto") anchor(O35) width(560) height(360){p_end}
 
-{phang}Diverging-style stacked bar across categories (Sheets has no native
-diverging chart; this stacks normally with a red-to-blue palette):{p_end}
+{phang}Stacked bar for the first 10 makes, with one series and one colour (Sheets
+has no native diverging chart; add series and colours to stack more segments):{p_end}
 
 {phang}{cmd}googlesheets addchart using "$SS", sheet("Auto") type(stacked_bar) ///{p_end}
 {phang}{cmd}    domain(A2:A11) series(B2:B11)                                  ///{p_end}
