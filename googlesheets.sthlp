@@ -108,7 +108,7 @@ text.  A string such as {bf:"00123"} keeps its leading zeros, and {bf:"1e5"} or
 date.  (Each string cell is sent with Sheets' leading-apostrophe "store as
 text" marker, which Sheets does not display.)  Numeric variables with value
 labels are written as their labels, as {cmd:export delimited} does.  A
-{cmd:float} variable is written at the precision a float holds: 3.58 is sent
+{cmd:float} variable is written at float precision: 3.58 is sent
 as 3.58, not as 3.5799999, the digits of its binary value.{p_end}
 
 {phang}{ul:create} makes a new spreadsheet in your Drive.  {cmd:title()} names
@@ -118,8 +118,8 @@ own {bf:Sheet1}).  The new id and URL are returned in {cmd:r(id)} and
 
 {phang}{ul:addchart} accepts only the {cmd:type()} values listed above (in any
 case); anything else is an error.  {cmd:subtitle()} adds a line under the
-title, and {cmd:header} tells Sheets that the first row of {cmd:domain()} and
-{cmd:series()} holds labels rather than data.{p_end}
+title, and {cmd:header} marks the first row of {cmd:domain()} and
+{cmd:series()} as labels rather than data.{p_end}
 
 {phang}{ul:format} takes {cmd:range()} with or without a tab name; a range
 that names its own tab ({bf:'Auto'!A1:B2}) is used as given.{p_end}
@@ -134,7 +134,7 @@ that names its own tab ({bf:'Auto'!A1:B2}) is used as given.{p_end}
 {marker setup}{...}
 {title:One-time setup}
 
-{pstd}This package talks to Google's Sheets API via a small Python helper that
+{pstd}This package calls Google's Sheets API through a small Python helper that
 ships with the package.  Auth uses an OAuth 2.0 Desktop client.{p_end}
 
 {phang}{bf:Step 1.}  Create a new project in {browse "https://console.cloud.google.com"}
@@ -143,7 +143,7 @@ and {bf:Google Drive API}.{p_end}
 
 {phang}{bf:Step 2.}  {bf:APIs & Services > OAuth consent screen}: choose {bf:External}.
 Fill in the required fields, add yourself as a test user, and add the scopes
-the helper asks for: {bf:.../auth/spreadsheets}, {bf:.../auth/drive.file}, and
+the helper requests: {bf:.../auth/spreadsheets}, {bf:.../auth/drive.file}, and
 {bf:.../auth/drive.metadata.readonly}.{p_end}
 
 {phang}{bf:Step 3.}  {bf:APIs & Services > Credentials > Create credentials > OAuth
@@ -152,10 +152,10 @@ client ID}.  Application type: {bf:Desktop app}.  Download the JSON file.{p_end}
 {phang}{bf:Step 4.}  Save the JSON locally and tell Stata where to find it by
 setting {cmd:$GS_CLIENT} once.  The recommended place is your {bf:profile.do},
 which Stata reads on every launch.  On macOS the profile is usually at
-{bf:/Users/}{it:yourname}{bf:/Documents/Stata/ado/personal/profile.do}; on Windows it lives next to
-the Stata executable.  Add one of these blocks to it:{p_end}
+{bf:/Users/}{it:yourname}{bf:/Documents/Stata/ado/personal/profile.do}; on Windows it goes in the same
+folder as the Stata executable.  Add one of these blocks to it:{p_end}
 
-{phang}{ul:Simple form -- absolute path}{p_end}
+{phang}{ul:Simple form: absolute path}{p_end}
 {phang}{cmd}global GS_CLIENT "/Users/yourname/.config/stata-googlesheets/client.json"{p_end}
 {phang}{cmd}global GS_CLIENT "C:/Users/yourname/AppData/Roaming/stata-googlesheets/client.json"{p_end}
 
@@ -164,7 +164,7 @@ Operating systems, Stata versions and Python handle {bf:~} differently.
 {cmd:googlesheets} expands a leading {bf:~} itself as a safety net, but a full
 path works everywhere.{p_end}
 
-{phang}{ul:macOS form -- finds the Google Drive for desktop folder}{p_end}
+{phang}{ul:macOS form: find the Google Drive for desktop folder}{p_end}
 {pstd}On macOS, Google Drive for desktop mounts under
 {bf:~/Library/CloudStorage}.  The lines below find that folder; on Linux or
 Windows (where the Drive letter varies), give the full path instead, as in
@@ -215,7 +215,7 @@ chart is still drawn.  A manual call looks like this:{p_end}
 {title:Examples}
 
 {pstd}The examples below use Stata's built-in {bf:auto.dta}.  They work
-end-to-end against any Google Sheet you own -- replace {bf:$SS} with your
+end-to-end against any Google Sheet you own; replace {bf:$SS} with your
 own spreadsheet URL or ID.  Each example builds on the previous one.{p_end}
 
 {phang}First, set the global pointing to your auth client JSON and the global
@@ -231,7 +231,7 @@ pointing to a Sheet you can edit:{p_end}
 {phang}{cmd}googlesheets list, spreadsheet("$SS"){p_end}
 
 {pstd}The first time you run this on a new machine your browser pops a Google
-sign-in screen.  Click {bf:Allow} once and the token is cached forever.{p_end}
+sign-in screen.  Click {bf:Allow} once and the token is cached for later runs.{p_end}
 
 
 {dlgtab:2.  Push the auto dataset to a fresh tab}
@@ -251,8 +251,8 @@ and the Sheet has no header.{p_end}
 {phang}{cmd}googlesheets format using "$SS", sheet("Auto") range("A1:L1") ///{p_end}
 {phang}{cmd}    bgcolor("#1B2D55") fgcolor("#FFFFFF") bold font("Montserrat") fontsize(12){p_end}
 
-{pstd}Applies the navy / white / Montserrat / 12pt / bold treatment.  Useful
-above any range, not just headers (e.g. highlighting a totals row).{p_end}
+{pstd}This call applies the navy / white / Montserrat / 12pt / bold treatment.
+It works on any range, not just headers (e.g. highlighting a totals row).{p_end}
 
 
 {dlgtab:4.  Format a numeric column as a percentage / currency}
@@ -274,8 +274,8 @@ to every cell in the range.{p_end}
 {phang}{cmd}googlesheets put using "$SS", sheet("Auto") cell(O4) formula("=AVERAGE(B2:B75)"){p_end}
 
 {pstd}{cmd:value(#)} writes a number.  {cmd:string("text")} writes text
-verbatim.  {cmd:formula("=...")} writes a Sheets formula -- the cell will
-display the computed result.{p_end}
+verbatim.  {cmd:formula("=...")} writes a Sheets formula; the cell
+displays the computed result.{p_end}
 
 
 {dlgtab:6.  Drop a Stata matrix at a target cell}
@@ -300,7 +300,7 @@ as numbers (USER_ENTERED parsing applies, so Sheets stores them as numeric).{p_e
 {phang}{cmd}    legendpos(NONE)                                           ///{p_end}
 {phang}{cmd}    targetsheet("Auto") anchor(O15) width(640) height(360){p_end}
 
-{phang}Multi-series example -- price by gear ratio and weight:{p_end}
+{phang}Multi-series example (price by gear ratio and weight):{p_end}
 
 {phang}{cmd}googlesheets addchart using "$SS", sheet("Auto") type(scatter) ///{p_end}
 {phang}{cmd}    domain(K2:K75)                                             ///{p_end}
@@ -321,7 +321,7 @@ diverging chart; this stacks normally with a red-to-blue palette):{p_end}
 {phang}{cmd}    legendpos(NONE)                                                ///{p_end}
 {phang}{cmd}    targetsheet("Auto") anchor(O60) width(560) height(400){p_end}
 
-{phang}Donut variant -- pie with 50% inner hole:{p_end}
+{phang}Donut variant (a pie with a 50% inner hole):{p_end}
 
 {phang}{cmd}googlesheets addchart using "$SS", sheet("Auto") type(donut) ///{p_end}
 {phang}{cmd}    domain(A2:A11) series(F2:F11) piehole(0.5)               ///{p_end}
@@ -346,15 +346,16 @@ cell is treated as data and Stata auto-names columns {it:v1 v2 ...}.{p_end}
 {phang}{cmd}googlesheets export using "$SS", sheet("Auto") append{p_end}
 
 {pstd}{cmd:append} adds the current dataset below the existing rows.  The
-{cmd:firstrow(variables)} option is intentionally NOT passed here -- you'd
-end up with a duplicate header in the middle of the data.{p_end}
+{cmd:firstrow(variables)} option is intentionally NOT passed here, because it
+would put a duplicate header in the middle of the data.{p_end}
 
 
 {marker forms}{...}
 {title:Working with Google Forms response sheets}
 
 {pstd}When a Form writes to a Sheet, every response is a new row appended to
-{bf:Form Responses 1}.  Two helpers make incremental ingestion painless:{p_end}
+{bf:Form Responses 1}.  The {cmd:since()} and {cmd:tail()} options let you
+import only the new or most recent rows:{p_end}
 
 {phang}{ul:Pull only new responses since a date}{p_end}
 {phang}{cmd}googlesheets import using "$SS", sheet("Form Responses 1") firstrow clear ///{p_end}

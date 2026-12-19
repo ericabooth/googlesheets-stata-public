@@ -1,6 +1,6 @@
-# googlesheets  - a Stata and Google Sheets connector
+# googlesheets: a Stata and Google Sheets connector
 
-**Read, write, and edit Google Sheets directly from Stata.** It mirrors the `import excel` / `export excel` / `putexcel` family of Stata syntax, but interacts with live Google Sheets via the Sheets API (and Drive API if on Pro Google Account). Include commands to place figures and live Google Charts into Google Sheets. 
+**Read, write, and edit Google Sheets directly from Stata.** It mirrors the `import excel` / `export excel` / `putexcel` family of Stata syntax, but interacts with live Google Sheets via the Sheets API (and Drive API if on Pro Google Account). It also includes commands to place figures and live Google Charts into Google Sheets. 
 
 ```stata
 googlesheets ping,        spreadsheet("https://docs.google.com/spreadsheets/d/.../edit")
@@ -23,7 +23,7 @@ googlesheets addsheet,    spreadsheet("...") title("New tab")
 | `export` | Write the current dataset to a sheet | `export excel` |
 | `put` | Place one value / formula / matrix at a cell | `putexcel` |
 | `format` | Background colour, font, weight, number format | `putexcel ..., overwritefmt` |
-| `addchart` | Insert a chart object (column / bar / stacked column / stacked bar / line / area / scatter / pie / donut) | n/a — Sheets-specific |
+| `addchart` | Insert a chart object (column / bar / stacked column / stacked bar / line / area / scatter / pie / donut) | n/a (Sheets-specific) |
 | `list` | List the tab names | n/a |
 | `addsheet` / `deletesheet` / `renamesheet` | Tab management | n/a |
 | `ping` | OAuth / API connectivity check | n/a |
@@ -31,8 +31,8 @@ googlesheets addsheet,    spreadsheet("...") title("New tab")
 
 ## Why use it
 
-- **No CSV round-trip.** Stata talks to the Sheet directly; no manual download / re-upload.
-- **Form data, filtered at the source.** `since(Timestamp=2026-01-01)` and `tail(50)` pull just the new or most-recent rows from a Google Forms response sheet — useful when the full responses tab has thousands of rows.
+- **No CSV round-trip.** Stata reads and writes the Sheet directly, so you do not download and re-upload files by hand.
+- **Form data, filtered before import.** `since(Timestamp=2026-01-01)` and `tail(50)` pull just the new or most-recent rows from a Google Forms response sheet, which helps when the full responses tab has thousands of rows.
 - **Brand-styled output in one step.** `format ... bgcolor("#...") font("Montserrat") bold` applies the same brand styling you'd otherwise click through manually.
 
 ## Install
@@ -52,16 +52,16 @@ The package ships `googlesheets.pkg` and `stata.toc` so Stata's installer picks 
 
 ## One-time auth setup
 
-The package uses an **OAuth Desktop client** so calls run as your own Google identity — no per-sheet sharing required, and any Sheet you can open in your browser is accessible.
+The package uses an **OAuth Desktop client** so calls run as your own Google identity: no per-sheet sharing is required, and any Sheet you can open in your browser is accessible.
 
-### Step 1 — Create the OAuth client (one time, any user)
+### Step 1: Create the OAuth client (one time, any user)
 
 1. Go to <https://console.cloud.google.com> and create a new project (any name).
 2. **APIs & Services → Library**: enable **Google Sheets API** and **Google Drive API**.
-3. **APIs & Services → OAuth consent screen**: pick **External**, fill the required fields, add yourself (or anyone who will use the package) as a test user, and add the scopes the helper asks for: `https://www.googleapis.com/auth/spreadsheets`, `https://www.googleapis.com/auth/drive.file`, and `https://www.googleapis.com/auth/drive.metadata.readonly`.
+3. **APIs & Services → OAuth consent screen**: pick **External**, fill the required fields, add yourself (or anyone who will use the package) as a test user, and add the scopes the helper requests: `https://www.googleapis.com/auth/spreadsheets`, `https://www.googleapis.com/auth/drive.file`, and `https://www.googleapis.com/auth/drive.metadata.readonly`.
 4. **APIs & Services → Credentials → Create credentials → OAuth client ID** → Application type **Desktop app** → name it (e.g. "Stata googlesheets") → **Download JSON**.
 
-### Step 2 — Wire it up (per machine)
+### Step 2: Wire it up (per machine)
 
 1. Save the downloaded JSON somewhere stable. Suggested path:
    - macOS / Linux: `/Users/yourname/.config/stata-googlesheets/client.json` (`/home/yourname/...` on Linux)
@@ -69,7 +69,7 @@ The package uses an **OAuth Desktop client** so calls run as your own Google ide
 
 2. Tell Stata where to find it by setting `$GS_CLIENT` once. The right place is your `profile.do`, which Stata reads on every launch.
 
-   On **macOS** the profile usually lives at `/Users/yourname/Documents/Stata/ado/personal/profile.do`. If you don't have one, create it. On **Windows** it sits next to the Stata executable (see `help profile`).
+   On **macOS** the profile is usually stored at `/Users/yourname/Documents/Stata/ado/personal/profile.do`. If you don't have one, create it. On **Windows** it goes in the same folder as the Stata executable (see `help profile`).
 
    The minimal addition is one line:
    ```stata
@@ -90,7 +90,7 @@ The package uses an **OAuth Desktop client** so calls run as your own Google ide
    global GS_TEST_SHEET "https://docs.google.com/spreadsheets/d/<your-id>/edit"
    ```
 
-   `$GS_TEST_SHEET` is what the shipped `test_googlesheets.do` writes into — leave it out if you don't need the example to run unattended.
+   `$GS_TEST_SHEET` is what the shipped `test_googlesheets.do` writes into. Leave it out if you don't need the example to run unattended.
 
 3. Run any `googlesheets` command. **The first time**, your browser will open a Google sign-in screen → pick the account that should own the API calls → click **Allow**. A refresh token is written next to the client JSON (`token.json`, file mode 0600). Token refresh is silent thereafter.
 
@@ -104,9 +104,9 @@ display fileexists("$GS_CLIENT")      // should print 1
 googlesheets ping, spreadsheet("$GS_TEST_SHEET")
 ```
 
-If `$GS_CLIENT` is empty after restart, your `profile.do` isn't being read — see `help profile` for the load order.
+If `$GS_CLIENT` is empty after restart, your `profile.do` isn't being read; see `help profile` for the load order.
 
-### What this buys you
+### Advantages of this setup
 
 - **No per-Sheet sharing.** OAuth uses your own Google identity, so the package can read or write any Sheet you can already open in your browser.
 - **No long-lived secret in the JSON.** The downloaded file contains a public client ID, not a password. The actual credential is the per-user token in `token.json`.
@@ -138,8 +138,8 @@ googlesheets import using "..." , sheet("Form Responses 1") firstrow clear ///
 ## Behaviour to know about
 
 - **`import` needs `clear` when data are in memory**, as `import excel` does. Without it the command stops with error 4 ("no; data in memory would be lost"). The data in memory are replaced only after the Sheet has been read. With `firstrow`, variable names are lowercased, as `import delimited` does by default (`Timestamp` becomes `timestamp`). `import` stores `r(N)`, `r(k)`, `r(spreadsheet)` and `r(sheet)`.
-- **`export` keeps string variables as text.** Numeric variables are written as numbers; a string variable such as a ZIP code `"00123"` keeps its leading zeros, and `"1e5"` or `"2026-01-01"` is stored as typed. A formula held in a string variable (`=SUM(...)`) is also written as text, not evaluated; use `put ..., formula()` to place a live formula. Numeric variables with value labels are written as their labels.
-- **Floats keep their displayed precision.** A `float` variable is sent at the precision a float holds (3.58, not 3.5799999).
+- **`export` keeps string variables as text.** Numeric variables are written as numbers; a string variable such as a ZIP code `"00123"` keeps its leading zeros, and `"1e5"` or `"2026-01-01"` is stored as typed. A formula stored in a string variable (`=SUM(...)`) is also written as text, not evaluated; use `put ..., formula()` to place a live formula. Numeric variables with value labels are written as their labels.
+- **Floats keep their displayed precision.** A `float` variable is sent at float precision (3.58, not 3.5799999).
 - **`format ..., range()`** may name its own tab (`'Auto'!A1:B2`); it is used as given.
 - **`verbose`** prints the helper command and its result, and has the helper write its full reply (with any Python traceback) to a `.json` file next to its result file. Without `verbose` no such file is left in the temporary folder.
 - **`put ..., matrix()` writes missing values as blank cells**, clearing whatever was in them. `value(.)` blanks a single cell.
@@ -207,6 +207,6 @@ The shipped [test_googlesheets.do](test_googlesheets.do) is a 100-line end-to-en
 
 ## Author and license
 
-Eric A. Booth, Sr Researcher, Texas 2036 (eric.a.booth@gmail.com). MIT-licensed. Built atop the Google Sheets API; not affiliated with or endorsed by Google.
+Eric A. Booth, Sr Researcher, Texas 2036 (eric.a.booth@gmail.com). MIT-licensed. The package is built on the Google Sheets API and is not affiliated with or endorsed by Google.
 
  Thanks to Chen Samulsion, Marshall W. Garland, and Elizabeth Teas for debugging, review, and input. 
