@@ -454,6 +454,18 @@ by {bf:|}.  {cmd:googlesheets addsheet} stores {cmd:r(title)} and
 {cmd:r()}.{p_end}
 
 
+{title:Companion book}
+
+{pstd}
+{cmd:googlesheets} is used in Chapter 11 of:{p_end}
+
+{phang}
+Booth, E. A., and E. Teas.  January 2027.
+{it:Applied Program Evaluation Using Stata: A Practical Workflow from Data to}
+{it:Deliverables}.  Austin, TX: Applied Evidence Press.
+{browse "https://ericabooth.github.io/applied-evaluation-stata/"}{p_end}
+
+
 {title:Author and license}
 
 {phang}Authored by Eric A. Booth, Sr Researcher, Texas2036.org (eric.a.booth@gmail.com), 2026.  MIT-licensed.  Built atop
