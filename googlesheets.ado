@@ -1,18 +1,12 @@
 *! googlesheets v0.1.7  2026-11-09
-*! v0.1.7: every subcommand writes its args file through a temporary file
-*!   handle (import with a bad since() left a fixed handle open, so every
-*!   later command failed with r(110)); apostrophes and backticks in tab
-*!   names, ranges and text are passed safely ('Auto'!A1:B2 in format, a
-*!   tab named Bob's data in addchart); export sends floats at float
-*!   precision (3.58, not 3.5799999); put value(5.) and value(+5) work;
-*!   the helper's payload sidecar is written only with verbose; Windows
-*!   default client path has single separators and no C:\Users\Default guess.
-*! v0.1.6: import without clear refuses when data are in memory (error 4,
-*!   as import excel); multi-account URLs (/spreadsheets/u/N/d/<id>) are
-*!   parsed; export keeps string variables as text; put writes a missing
-*!   value as a blank cell; addchart rejects an unknown type(); a tab name
-*!   with an apostrophe is quoted correctly in A1 ranges; a service-account
-*!   key is recognized from the file and signs in with no browser.
+* Versions
+*   0.1.7  2026-11-09  tab names, ranges, and text may contain apostrophes; export
+*                      sends floats at float precision; put value() accepts 5.
+*                      and +5
+*   0.1.6  2026-11-09  import needs clear when data are in memory; multi-account
+*                      addresses; export keeps string variables as text; put
+*                      writes a missing value as a blank cell; addchart checks
+*                      type(); a service-account key signs in with no browser
 *! Stata wrapper for the Google Sheets API.
 *!
 *! Read, write, and structurally edit Google Sheets from Stata, the way

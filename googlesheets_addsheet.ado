@@ -1,7 +1,4 @@
 *! googlesheets_addsheet v0.1.1  2026-11-09
-*! v0.1.1: the args file uses a temporary file handle (a fixed handle stayed
-*!   open after an error and blocked every later googlesheets command with
-*!   r(110)); text shown in the summary is not macro-expanded.
 *! Add a new sheet (tab) to a Google Sheet.
 *!   googlesheets addsheet, spreadsheet("<id-or-url>") title("New Tab")    ///
 *!       [rows(1000) cols(26) index(0) keyfile() tokenfile() verbose]

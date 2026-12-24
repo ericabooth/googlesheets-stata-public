@@ -1,6 +1,5 @@
 *! _gs_field v0.1.1  2026-08-16
-*! v0.1.1: CONTENT() is now optional -- an empty blob returns an empty value
-*!         instead of aborting with "option content() required".
+*! CONTENT() is optional: an empty blob returns an empty value.
 *! Extract `key=value' from a content blob returned by googlesheets_runpy.
 *! INTERNAL helper.  Used by every googlesheets_* subcommand that needs
 *! to pull individual result fields out of the runpy r(content) blob.

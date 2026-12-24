@@ -1,7 +1,4 @@
 *! googlesheets_ping v0.1.1  2026-11-09
-*! v0.1.1: the args file uses a temporary file handle (a fixed handle stayed
-*!   open after an error and blocked every later googlesheets command with
-*!   r(110)); text shown in the summary is not macro-expanded.
 *! Sanity check: confirm OAuth + Sheets API both work against a target Sheet.
 *! Displays the spreadsheet title and the list of sheet (tab) names.
 *!

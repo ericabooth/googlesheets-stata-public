@@ -2,12 +2,9 @@
 *! Expand a LEADING tilde in a path to the user's home directory.
 *! INTERNAL helper for googlesheets.
 *!
-*! Why: Stata's confirm file, cd, and use/save expand "~" themselves, so a
-*! "~/..." client or token path passes the Stata-side check -- but the
-*! unexpanded string is what reaches the Python helper, and Python's Path()
-*! does not expand it.  The visible symptom was "OAuth client JSON not
-*! found" naming a file that exists.  Expanding once here, before anything
-*! is validated or returned, fixes every subcommand at a single point.
+*! Why: Stata's confirm file, cd, and use/save expand "~" themselves, but
+*! Python's Path() does not, so the path is expanded here, once, before it is
+*! validated or returned.
 *!
 *! Only a leading "~" (the whole path) or "~/" / "~\" is expanded.  A tilde
 *! anywhere else is a legal filename character, and "~otheruser/..." cannot

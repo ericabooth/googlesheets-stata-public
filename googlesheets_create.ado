@@ -1,7 +1,4 @@
 *! googlesheets_create v0.1.2  2026-11-09
-*! v0.1.2: the args file uses a temporary file handle (a fixed handle stayed
-*!   open after an error and blocked every later googlesheets command with
-*!   r(110)); text shown in the summary is not macro-expanded.
 *! Create a brand-new Google Sheet (spreadsheet) in the user's Drive and
 *! return its id and URL, so a script can build a report from scratch.
 *!   googlesheets create, title("My report") [sheettitle("Data")            ///

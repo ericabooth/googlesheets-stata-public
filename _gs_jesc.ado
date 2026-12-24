@@ -1,9 +1,7 @@
 *! _gs_jesc v0.1.1  2026-11-09
-*! v0.1.1: the escaping is done in Mata, without macro expansion, and an
-*!   apostrophe or backtick is written as ' / `.  A value holding
-*!   an apostrophe (a quoted tab name such as 'Auto'!A1:B2, or Bob's data)
-*!   could otherwise close the compound quotes of the -file write- that puts
-*!   it in the args JSON, and the command stopped with r(198).
+*! The escaping is done in Mata, without macro expansion, and an apostrophe or
+*! a backtick is written as a JSON unicode escape, so neither can close the
+*! compound quotes of the -file write- that puts the value in the args JSON.
 *! JSON-escape a Stata string for embedding in a JSON value.  Internal
 *! helper used by every googlesheets_* subcommand that writes the args
 *! JSON file consumed by googlesheets_helper.py.

@@ -1,10 +1,5 @@
 *! googlesheets_runpy v0.1.2  2026-11-09
-*! v0.1.2: temporary file handle; verbose is passed on to the helper, which
-*!   then also writes its full payload (with any traceback) next to the
-*!   result file; without verbose it no longer leaves that file behind.
-*! v0.1.1: diagnose an empty helper result file (dead/interrupted first-run
-*!         setup) with an actionable message instead of letting the empty
-*!         blob abort downstream with the opaque "option content() required".
+*! With verbose, the helper also writes its full payload next to the result file.
 *! Shell into googlesheets_helper.py with an args JSON file, then surface
 *! the status/message/error fields PLUS the raw result-file contents in
 *! r() macros.  INTERNAL helper.

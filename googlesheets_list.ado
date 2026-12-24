@@ -1,7 +1,4 @@
 *! googlesheets_list v0.1.1  2026-11-09
-*! v0.1.1: the args file uses a temporary file handle (a fixed handle stayed
-*!   open after an error and blocked every later googlesheets command with
-*!   r(110)); text shown in the summary is not macro-expanded.
 *! List the sheets (tabs) in a Google Sheet.
 *!   googlesheets list, spreadsheet("<id-or-url>") [keyfile() tokenfile() verbose]
 *! Returns:

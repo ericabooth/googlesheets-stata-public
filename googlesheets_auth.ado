@@ -1,17 +1,4 @@
 *! googlesheets_auth v0.1.3  2026-11-09
-*! v0.1.3: the Windows default path is built with single separators (it
-*!   showed doubled backslashes); when APPDATA is empty it uses
-*!   USERPROFILE/AppData/Roaming, and when both are empty it stops with a
-*!   message asking for keyfile() or GS_CLIENT instead of guessing
-*!   C:\Users\Default.
-*! v0.1.2: the default client path is built from the home directory directly,
-*!   never written with "~" (handling of "~" varies by OS, Stata version and
-*!   Python).  A "~" a user passes is still expanded here, as a safety net.
-*! v0.1.1: expand a leading "~" in the client and token paths before they
-*!   are validated or handed to the Python helper.  Stata's confirm file
-*!   expands "~" itself, so a "~/..." GS_CLIENT passed the check here and
-*!   then failed in Python, which does not expand it -- reported as
-*!   "OAuth client JSON not found" for a file that exists.
 *! Resolve the OAuth client JSON + token cache paths for googlesheets.
 *! INTERNAL helper -- the user-facing googlesheets commands call this; it
 *! is not meant to be invoked directly.

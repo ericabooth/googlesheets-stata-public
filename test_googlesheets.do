@@ -1,4 +1,4 @@
-*! test_googlesheets.do  v0.2.0
+*! test_googlesheets.do: tests for googlesheets
 *!
 *! End-to-end exercise of the googlesheets package against a real Google
 *! Sheet you own.  Uses Stata's built-in sysuse auto so the example is

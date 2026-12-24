@@ -1,7 +1,5 @@
 *! googlesheets_renamesheet v0.1.1  2026-11-09
-*! v0.1.1: the args file uses a temporary file handle (a fixed handle stayed
-*!   open after an error and blocked every later googlesheets command with
-*!   r(110)); text shown in the summary is not macro-expanded.
+*! Rename a sheet (tab) in a Google Sheet.
 *!   googlesheets renamesheet, spreadsheet("<id-or-url>") from("Old") to("New")
 
 program define googlesheets_renamesheet

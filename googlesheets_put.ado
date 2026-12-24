@@ -1,10 +1,5 @@
 *! googlesheets_put v0.1.3  2026-11-09
-*! v0.1.3: value() is rewritten as a JSON number, so 5. and +5 no longer
-*!   make the helper fail with JSONDecodeError; the args file uses a
-*!   temporary file handle; text shown in the summary is not macro-expanded.
-*! v0.1.2: a missing value in matrix(), or value(.), is sent as an empty
-*!   string, which blanks the cell.  JSON null, sent before, tells Sheets to
-*!   leave the cell as it was, so an old value stayed in place.
+*! A missing value in matrix(), or value(.), blanks the cell.
 *! Surgical placement of a single value, formula, or matrix into specific
 *! cells of a Google Sheet.  Modelled on Stata's `putexcel'.
 *!

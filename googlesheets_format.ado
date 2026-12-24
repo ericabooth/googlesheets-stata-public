@@ -1,7 +1,5 @@
 *! googlesheets_format v0.1.1  2026-11-09
-*! v0.1.1: range() may name its own tab in A1 notation ('Auto'!A1:B2); the
-*!   apostrophes used to stop the command with r(198) before the helper ran.
-*!   The args file uses a temporary file handle.
+*! range() may name its own tab in A1 notation ('Auto'!A1:B2).
 *! Apply cell formatting (background colour, font, weight, number format)
 *! to a range in a Google Sheet.
 *!

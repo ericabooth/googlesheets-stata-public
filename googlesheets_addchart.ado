@@ -1,12 +1,4 @@
 *! googlesheets_addchart v0.2.3  2026-11-09
-*! v0.2.3: the summary printed after a successful call no longer stops with
-*!   an error when the tab name holds an apostrophe; the args file uses a
-*!   temporary file handle; header comment lists subtitle(), header and the
-*!   option's real name, piehole().
-*! v0.2.2: type() is checked; an unknown type (a typo such as "colum") is an
-*!   error (198) instead of being drawn silently as a column chart.
-*! v0.2.1: option spelled TX2036style (TX2036STyle is read as a different name
-*!   by older Stata, so "tx2036style" was rejected there).
 *! Insert a chart object into a Google Sheet via spreadsheets.batchUpdate.
 *! tx2036style is an INTERNAL house style for the authors' own workflows
 *! (Montserrat title, navy title colour, house palette).  It is off unless

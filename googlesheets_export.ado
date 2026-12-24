@@ -1,12 +1,6 @@
 *! googlesheets_export v0.1.3  2026-11-09
-*! v0.1.3: a float variable is sent at the precision a float holds (3.58,
-*!   not 3.5799999); the args file uses a temporary file handle; text shown
-*!   in the summary is not macro-expanded.
-*! v0.1.2: send the column types to the helper, so a string variable stays
-*!   text in the Sheet ("00123" keeps its leading zeros, "1e5" is not turned
-*!   into 100000).  Numeric variables are still written as numbers.
-*! v0.1.1: export the temporary file with -quote- so a string that contains a
-*!   line break stays one row (it used to split into extra rows in the Sheet).
+*! The column types go to the helper with the data, so a string variable stays
+*! text in the Sheet ("00123" keeps its leading zeros).
 *! Export the current Stata dataset to a Google Sheet range.
 *! Modelled on `export excel using ...'.
 *!

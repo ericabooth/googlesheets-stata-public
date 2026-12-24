@@ -1,16 +1,4 @@
 *! googlesheets_import v0.1.4  2026-11-09
-*! v0.1.4: since() is checked before the args file is opened, and that file
-*!   uses a temporary handle: a since() without "=" left the fixed handle _h
-*!   open, and every later googlesheets command failed with r(110).  Text
-*!   shown in the summary is not macro-expanded.
-*! v0.1.3: without clear, refuse (error 4, "no; data in memory would be
-*!   lost") when data are in memory, as import excel does.  The data in
-*!   memory are no longer dropped before the Sheet is read, so a failed read
-*!   leaves them intact.  Stores r(N), r(k), r(spreadsheet), r(sheet).
-*! v0.1.2: bindquote(strict), so a cell that contains line breaks (a Google
-*!   Form paragraph answer, say) is read as one value, not several rows.
-*! v0.1.1 2026-08-16: escape the output tempfile path into the args JSON
-*!   (Windows backslash paths otherwise break json.load).
 *! Import a range of cells from a Google Sheet into the current Stata
 *! dataset.  Modelled on `import excel using ...'.
 *!
