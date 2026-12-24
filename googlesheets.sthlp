@@ -70,8 +70,7 @@
 {phang}{cmd:googlesheets addchart using} {it:"<id-or-url>"} {cmd:,}
     {cmdab:sh:eet(}{it:source}{cmd:)} {cmd:type(}{it:column|bar|stacked_column|stacked_bar|line|area|scatter|pie|donut}{cmd:)}
     {cmdab:dom:ain(}{it:A2:A6}{cmd:)} {cmd:series(}{it:B2:B6}|{it:C2:C6}|...{cmd:)}
-    [{cmd:names(}{it:"label1|label2|..."}{cmd:)}
-     {cmd:colors(}{it:"#1B2D55|#D44500|..."}{cmd:)}
+    [{cmd:colors(}{it:"#1B2D55|#D44500|..."}{cmd:)}
      {cmd:title(}{it:"..."}{cmd:)} {cmdab:sub:title(}{it:"..."}{cmd:)}
      {cmd:xlabel(}{it:"..."}{cmd:)} {cmd:ylabel(}{it:"..."}{cmd:)}
      {cmd:header}
@@ -109,7 +108,10 @@ date.  (Each string cell is sent with Sheets' leading-apostrophe "store as
 text" marker, which Sheets does not display.)  Numeric variables with value
 labels are written as their labels, as {cmd:export delimited} does.  A
 {cmd:float} variable is written at float precision: 3.58 is sent
-as 3.58, not as 3.5799999, the digits of its binary value.{p_end}
+as 3.58, not as 3.5799999, the digits of its binary value.  Without
+{cmd:append}, {cmd:export} writes over the cells from {cmd:range()} on and
+leaves any extra rows of a longer earlier export in place; {cmd:replace} is
+accepted and changes nothing.{p_end}
 
 {phang}{ul:create} makes a new spreadsheet in your Drive.  {cmd:title()} names
 the spreadsheet and {cmd:sheettitle()} names its first tab (default: Sheets'
@@ -119,7 +121,11 @@ own {bf:Sheet1}).  The new id and URL are returned in {cmd:r(id)} and
 {phang}{ul:addchart} accepts only the {cmd:type()} values listed above (in any
 case); anything else is an error.  {cmd:subtitle()} adds a line under the
 title, and {cmd:header} marks the first row of {cmd:domain()} and
-{cmd:series()} as labels rather than data.{p_end}
+{cmd:series()} as labels rather than data.  Google Sheets takes a series'
+legend label from its header cell: start {cmd:domain()} and {cmd:series()} at
+the header row and add {cmd:header}.  {cmd:names()} is accepted but has no
+effect.  Pie and donut charts ignore {cmd:colors()} and {cmd:header}; Google
+Sheets chooses their slice colors.{p_end}
 
 {phang}{ul:format} takes {cmd:range()} with or without a tab name; a range
 that names its own tab ({bf:'Auto'!A1:B2}) is used as given.{p_end}
@@ -137,6 +143,10 @@ that names its own tab ({bf:'Auto'!A1:B2}) is used as given.{p_end}
 {pstd}This package calls Google's Sheets API through a small Python helper that
 ships with the package.  Auth uses an OAuth 2.0 Desktop client.{p_end}
 
+{pstd}It requires Stata 17 or later, Python 3 on the system path
+({cmd:python3}; {cmd:python} on Windows), and the one-time Google sign-in
+below.{p_end}
+
 {phang}{bf:Step 1.}  Create a new project in {browse "https://console.cloud.google.com"}
 (any name).  Under {bf:APIs & Services > Library}, enable the {bf:Google Sheets API}
 and {bf:Google Drive API}.{p_end}
@@ -146,8 +156,9 @@ Fill in the required fields, add yourself as a test user, and add the scopes
 the helper requests: {bf:.../auth/spreadsheets}, {bf:.../auth/drive.file}, and
 {bf:.../auth/drive.metadata.readonly}.{p_end}
 
-{phang}{bf:Step 3.}  {bf:APIs & Services > Credentials > Create credentials > OAuth
-client ID}.  Application type: {bf:Desktop app}.  Download the JSON file.{p_end}
+{phang}{bf:Step 3.}
+{bf:APIs & Services > Credentials > Create credentials > OAuth client ID}.
+Application type: {bf:Desktop app}.  Download the JSON file.{p_end}
 
 {phang}{bf:Step 4.}  Save the JSON locally and tell Stata where to find it by
 setting {cmd:$GS_CLIENT} once.  The recommended place is your {bf:profile.do},
@@ -178,8 +189,8 @@ the simple form above.{p_end}
 {phang}{cmd}    global GS_CLIENT `"`_my_drive'/path/to/client.json"'{p_end}
 {phang}{cmd}{c )-}{p_end}
 
-{phang}You can also point at a default test Sheet so the shipped
-{bf:test_googlesheets.do} example just runs:{p_end}
+{phang}You can also point at a default test Sheet for
+{bf:test_googlesheets.do}, a test file in the package's GitHub repository:{p_end}
 {phang}{cmd}global GS_TEST_SHEET "https://docs.google.com/spreadsheets/d/<your-id>/edit"{p_end}
 
 {phang}{bf:Step 5.}  Run any {cmd:googlesheets} command.  The first call opens
@@ -203,7 +214,7 @@ Google client libraries into it.  The user's system Python is left untouched.{p_
 {pstd}Pass explicit hex codes to {cmd:colors()} on {cmd:addchart}, and to
 {cmd:bgcolor()} / {cmd:fgcolor()} on {cmd:format}, to style a chart or a cell
 range yourself.  The {cmd:tx2036style} option is an {it:internal} house style
-used in the authors' own workflows (a Montserrat title in navy plus a matching
+used in the author's own workflows (a Montserrat title in navy plus a matching
 series palette).  It is off unless you ask for it, and you do not need it; if
 the Montserrat font is unavailable, Google Sheets uses its default font and the
 chart is still drawn.  A manual call looks like this:{p_end}
@@ -294,7 +305,6 @@ as numbers (USER_ENTERED parsing applies, so Sheets stores them as numeric).{p_e
 
 {phang}{cmd}googlesheets addchart using "$SS", sheet("Auto") type(column) ///{p_end}
 {phang}{cmd}    domain(A2:A75) series(B2:B75)                             ///{p_end}
-{phang}{cmd}    names("Price")                                            ///{p_end}
 {phang}{cmd}    title("Price by make")                                    ///{p_end}
 {phang}{cmd}    xlabel("Make")  ylabel("Price (USD)")                     ///{p_end}
 {phang}{cmd}    legendpos(NONE)                                           ///{p_end}
@@ -305,7 +315,6 @@ as numbers (USER_ENTERED parsing applies, so Sheets stores them as numeric).{p_e
 {phang}{cmd}googlesheets addchart using "$SS", sheet("Auto") type(scatter) ///{p_end}
 {phang}{cmd}    domain(K2:K75)                                             ///{p_end}
 {phang}{cmd}    series(B2:B75)                                             ///{p_end}
-{phang}{cmd}    names("Price")                                             ///{p_end}
 {phang}{cmd}    title("Price vs gear ratio")                               ///{p_end}
 {phang}{cmd}    xlabel("Gear ratio") ylabel("Price")                       ///{p_end}
 {phang}{cmd}    legendpos(NONE)                                            ///{p_end}
@@ -316,7 +325,6 @@ has no native diverging chart; add series and colours to stack more segments):{p
 
 {phang}{cmd}googlesheets addchart using "$SS", sheet("Auto") type(stacked_bar) ///{p_end}
 {phang}{cmd}    domain(A2:A11) series(B2:B11)                                  ///{p_end}
-{phang}{cmd}    names("Price")                                                 ///{p_end}
 {phang}{cmd}    colors("#10487F") title("First 10 makes")                      ///{p_end}
 {phang}{cmd}    legendpos(NONE)                                                ///{p_end}
 {phang}{cmd}    targetsheet("Auto") anchor(O60) width(560) height(400){p_end}
@@ -379,15 +387,16 @@ text.{p_end}
 {pstd}For column-equality filters, importing the whole sheet and applying
 Stata's {cmd:if} clause is simplest.  For very large response sheets,
 combine {cmd:since()} + {cmd:tail()} so that no more rows than you asked
-for enter Stata (the helper filters the reply before loading it).{p_end}
+for enter Stata (the helper filters the reply before loading it).  Use both
+with {cmd:firstrow}; row 1 is always kept.{p_end}
 
 
 {marker tips}{...}
 {title:Tips, gotchas, and headless / scheduled runs}
 
-{phang}-- {ul:Tabs must exist before you write to them.}  {cmd:googlesheets
-export} and {cmd:put} both fail if the target sheet doesn't exist.  Create
-it first with {cmd:googlesheets addsheet, title("...")} (the helpfile examples
+{phang}-- {ul:Tabs must exist before you write to them.}
+{cmd:googlesheets export} and {cmd:put} both fail if the target sheet doesn't exist.  Create
+it first with {cmd:googlesheets addsheet, spreadsheet("...") title("...")} (the helpfile examples
 above always do this).{p_end}
 
 {phang}-- {ul:Tab names are case-sensitive.}  {bf:Auto} and {bf:auto} are two
@@ -457,7 +466,7 @@ by {bf:|}.  {cmd:googlesheets addsheet} stores {cmd:r(title)} and
 {title:Companion book}
 
 {pstd}
-{cmd:googlesheets} is used in Chapter 11 of:{p_end}
+{cmd:googlesheets} is used in Chapters 11 and 12 of:{p_end}
 
 {phang}
 Booth, E. A., and E. Teas.  January 2027.
@@ -468,7 +477,7 @@ Booth, E. A., and E. Teas.  January 2027.
 
 {title:Author and license}
 
-{phang}Authored by Eric A. Booth, Sr Researcher, Texas2036.org (eric.a.booth@gmail.com), 2026.  MIT-licensed.  Built atop
+{phang}Authored by Eric A. Booth, Sr Researcher, Texas 2036 (eric.a.booth@gmail.com), 2026.  MIT-licensed.  Built atop
 the Google Sheets API; this package is not affiliated with Google.{p_end}
 
-{phang}Thanks to Marshall W. Garland and Elizabeth Teas for debugging, review, and input.{p_end}
+{phang}Thanks to Chen Samulsion, Marshall W. Garland, and Elizabeth Teas for debugging, review, and input.{p_end}

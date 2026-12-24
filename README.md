@@ -1,6 +1,6 @@
 # googlesheets: a Stata and Google Sheets connector
 
-**Read, write, and edit Google Sheets directly from Stata.** It mirrors the `import excel` / `export excel` / `putexcel` family of Stata syntax, but interacts with live Google Sheets via the Sheets API (and Drive API if on Pro Google Account). It also includes commands to place figures and live Google Charts into Google Sheets. 
+**Read, write, and edit Google Sheets directly from Stata.** It mirrors the `import excel` / `export excel` / `putexcel` family of Stata syntax, but works on live Google Sheets through the Sheets API. The `addchart` subcommand inserts native Google Sheets charts, which update when the cells they read change.
 
 ```stata
 googlesheets ping,        spreadsheet("https://docs.google.com/spreadsheets/d/.../edit")
@@ -37,6 +37,8 @@ googlesheets addsheet,    spreadsheet("...") title("New tab")
 
 ## Install
 
+Requires Stata 17 or later, Python 3 on the system path (`python3`; `python` on Windows), and the one-time Google sign-in below.
+
 ```stata
 ssc install googlesheets
 ```
@@ -44,7 +46,7 @@ ssc install googlesheets
 To install the development version from this repository instead:
 
 ```stata
-net install googlesheets, from("https://raw.githubusercontent.com/ericabooth/googlesheets-stata-public/main/") replace force
+net install googlesheets, from("https://raw.githubusercontent.com/ericabooth/googlesheets-stata-public/main/") replace
 help googlesheets
 ```
 
@@ -90,7 +92,7 @@ The package uses an **OAuth Desktop client** so calls run as your own Google ide
    global GS_TEST_SHEET "https://docs.google.com/spreadsheets/d/<your-id>/edit"
    ```
 
-   `$GS_TEST_SHEET` is what the shipped `test_googlesheets.do` writes into. Leave it out if you don't need the example to run unattended.
+   `$GS_TEST_SHEET` is what `test_googlesheets.do`, a test file in this repository, writes into. Leave it out if you don't need the example to run unattended.
 
 3. Run any `googlesheets` command. **The first time**, your browser will open a Google sign-in screen → pick the account that should own the API calls → click **Allow**. A refresh token is written next to the client JSON (`token.json`, file mode 0600). Token refresh is silent thereafter.
 
@@ -109,7 +111,7 @@ If `$GS_CLIENT` is empty after restart, your `profile.do` isn't being read; see 
 ### Advantages of this setup
 
 - **No per-Sheet sharing.** OAuth uses your own Google identity, so the package can read or write any Sheet you can already open in your browser.
-- **No long-lived secret in the JSON.** The downloaded file contains a public client ID, not a password. The actual credential is the per-user token in `token.json`.
+- **The JSON alone does not open your Sheets.** It identifies the app (a client ID and a client secret). The credential that gives access is the per-user token in `token.json`. Keep both files out of shared and public folders.
 - **Python deps are auto-installed in a private venv.** On the very first call the package creates `.config/stata-googlesheets/venv` in your home folder (`%APPDATA%\stata-googlesheets\venv` on Windows) and pip-installs `google-api-python-client`, `google-auth`, and `google-auth-oauthlib` into it. The user's system Python is left untouched. Subsequent calls re-exec into the venv automatically.
 
 ### Trade-off
@@ -134,18 +136,6 @@ googlesheets import using "..." , sheet("Form Responses 1") firstrow clear ///
 ```
 
 `since(column=value)` keeps rows where the named column is `>=` the value. `column` is the header text as it appears in row 1 of the Sheet, or a 0-based column number. When both sides parse as numbers they are compared as numbers, and when both parse as dates or date-times they are compared as date-times; otherwise they are compared as text. The filter therefore stays correct when Google returns a timestamp with an unpadded hour (e.g. `2026-07-04 9:00:00`).
-
-## Behaviour to know about
-
-- **`import` needs `clear` when data are in memory**, as `import excel` does. Without it the command stops with error 4 ("no; data in memory would be lost"). The data in memory are replaced only after the Sheet has been read. With `firstrow`, variable names are lowercased, as `import delimited` does by default (`Timestamp` becomes `timestamp`). `import` stores `r(N)`, `r(k)`, `r(spreadsheet)` and `r(sheet)`.
-- **`export` keeps string variables as text.** Numeric variables are written as numbers; a string variable such as a ZIP code `"00123"` keeps its leading zeros, and `"1e5"` or `"2026-01-01"` is stored as typed. A formula stored in a string variable (`=SUM(...)`) is also written as text, not evaluated; use `put ..., formula()` to place a live formula. Numeric variables with value labels are written as their labels.
-- **Floats keep their displayed precision.** A `float` variable is sent at float precision (3.58, not 3.5799999).
-- **`format ..., range()`** may name its own tab (`'Auto'!A1:B2`); it is used as given.
-- **`verbose`** prints the helper command and its result, and has the helper write its full reply (with any Python traceback) to a `.json` file next to its result file. Without `verbose` no such file is left in the temporary folder.
-- **`put ..., matrix()` writes missing values as blank cells**, clearing whatever was in them. `value(.)` blanks a single cell.
-- **`addchart` checks `type()`**: column, bar, stacked_column, stacked_bar, line, area, scatter, pie or donut. Anything else is an error.
-- **Spreadsheet URLs** may be the plain `.../spreadsheets/d/<id>/edit` form or the multi-account `.../spreadsheets/u/1/d/<id>/edit` form; a bare id works too.
-- **Tab names with apostrophes** (`Bob's data`) can be passed to `sheet()` as they are. `r(sheets)` joins tab names with `|`, so a `|` inside a tab name shows there as a space.
 
 ### Create a fresh spreadsheet from Stata
 
@@ -186,7 +176,6 @@ googlesheets put using "..." , sheet("Coefficients") cell(B2) matrix(B)
 * Bar chart anchored at H10
 googlesheets addchart using "..." , sheet("Auto") type(bar)        ///
     domain(A2:A6) series(B2:B6)                                    ///
-    names("Avg price")                                             ///
     title("Domestic vs foreign: average sticker price")            ///
     legendpos(NONE)                                                ///
     targetsheet("Auto") anchor(H10) width(560) height(340)
@@ -198,16 +187,27 @@ googlesheets addchart using "..." , sheet("Auto") type(donut)      ///
     targetsheet("Auto") anchor(D2)
 ```
 
-Charts use the Sheets default theme unless you pass `colors("...|...")`. The `tx2036style` option is an internal house style used in the authors' own workflows (a navy Montserrat title and a matching palette). It is off unless you ask for it, and you do not need it; if the Montserrat font is unavailable, Sheets uses its default font and the chart is still made.
+Charts use the Sheets default theme unless you pass `colors("...|...")`. Pie and donut charts ignore `colors()` and `header`; Google Sheets chooses their slice colors. The `tx2036style` option is an internal house style used in the author's own workflows (a navy Montserrat title and a matching palette). It is off unless you ask for it, and you do not need it; if the Montserrat font is unavailable, Sheets uses its default font and the chart is still made.
 
 ### Full worked example with `sysuse auto`
 
-The shipped [test_googlesheets.do](test_googlesheets.do) is a 100-line end-to-end exercise using Stata's built-in `auto` dataset: it builds a fresh tab, brands the header, drops a correlation matrix off to the side, inserts four charts (column / scatter / bar / donut), reads the Sheet back, and tears the tab down. Set `$GS_CLIENT` and `$GS_TEST_SHEET` and run it against any Sheet you own.
+[test_googlesheets.do](test_googlesheets.do), in this repository, is an end-to-end exercise of about 190 lines using Stata's built-in `auto` dataset: it builds a fresh tab, brands the header, drops a correlation matrix off to the side, inserts four charts (column / scatter / bar / donut), reads the Sheet back, and tears the tab down. Set `$GS_CLIENT` and `$GS_TEST_SHEET` and run it against any Sheet you own.
 
+## Behaviour to know about
+
+- **`import` needs `clear` when data are in memory**, as `import excel` does. Without it the command stops with error 4 ("no; data in memory would be lost"). The data in memory are replaced only after the Sheet has been read. With `firstrow`, variable names are lowercased, as `import delimited` does by default (`Timestamp` becomes `timestamp`). `import` stores `r(N)`, `r(k)`, `r(spreadsheet)` and `r(sheet)`.
+- **`export` keeps string variables as text.** Numeric variables are written as numbers; a string variable such as a ZIP code `"00123"` keeps its leading zeros, and `"1e5"` or `"2026-01-01"` is stored as typed. A formula stored in a string variable (`=SUM(...)`) is also written as text, not evaluated; use `put ..., formula()` to place a live formula. Numeric variables with value labels are written as their labels.
+- **Floats keep their displayed precision.** A `float` variable is sent at float precision (3.58, not 3.5799999).
+- **`format ..., range()`** may name its own tab (`'Auto'!A1:B2`); it is used as given.
+- **`verbose`** prints the helper command and its result, and has the helper write its full reply (with any Python traceback) to a `.json` file next to its result file. Without `verbose` no such file is left in the temporary folder.
+- **`put ..., matrix()` writes missing values as blank cells**, clearing whatever was in them. `value(.)` blanks a single cell.
+- **`addchart` checks `type()`**: column, bar, stacked_column, stacked_bar, line, area, scatter, pie or donut. Anything else is an error.
+- **Spreadsheet URLs** may be the plain `.../spreadsheets/d/<id>/edit` form or the multi-account `.../spreadsheets/u/1/d/<id>/edit` form; a bare id works too.
+- **Tab names with apostrophes** (`Bob's data`) can be passed to `sheet()` as they are. `r(sheets)` joins tab names with `|`, so a `|` inside a tab name shows there as a space.
 
 ## Companion book
 
-`googlesheets` is used in Chapter 11 of:
+`googlesheets` is used in Chapters 11 and 12 of:
 
 Booth, E. A., and E. Teas. January 2027. *Applied Program Evaluation Using Stata:
 A Practical Workflow from Data to Deliverables*. Austin, TX: Applied Evidence Press.
@@ -217,4 +217,4 @@ A Practical Workflow from Data to Deliverables*. Austin, TX: Applied Evidence Pr
 
 Eric A. Booth, Sr Researcher, Texas 2036 (eric.a.booth@gmail.com). MIT-licensed. The package is built on the Google Sheets API and is not affiliated with or endorsed by Google.
 
- Thanks to Chen Samulsion, Marshall W. Garland, and Elizabeth Teas for debugging, review, and input. 
+Thanks to Chen Samulsion, Marshall W. Garland, and Elizabeth Teas for debugging, review, and input. 

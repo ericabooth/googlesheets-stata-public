@@ -58,14 +58,14 @@ googlesheets export using "`SS'", sheet("Auto") firstrow(variables)
 *=============================================================================
 * (4) Brand the header row -- navy fill, white Montserrat 12 bold
 *=============================================================================
-googlesheets format using "`SS'", sheet("Auto") range("A1:M1") ///
+googlesheets format using "`SS'", sheet("Auto") range("A1:L1") ///
     bgcolor("#1B2D55") fgcolor("#FFFFFF") bold font("Montserrat") fontsize(12)
 
 
 *=============================================================================
 * (5) Number-format the price column as US currency
 *=============================================================================
-googlesheets format using "`SS'", sheet("Auto") range("D2:D75") numfmt(`""$"#,##0"')
+googlesheets format using "`SS'", sheet("Auto") range("B2:B75") numfmt(`""$"#,##0"')
 
 
 *=============================================================================
@@ -77,8 +77,8 @@ googlesheets put using "`SS'", sheet("Auto") cell(O2)                          /
 
 summarize price
 googlesheets put using "`SS'", sheet("Auto") cell(O3) value(`=r(mean)')
-googlesheets put using "`SS'", sheet("Auto") cell(O4) formula("=AVERAGE(D2:D75)")
-googlesheets put using "`SS'", sheet("Auto") cell(O5) formula("=STDEV(D2:D75)")
+googlesheets put using "`SS'", sheet("Auto") cell(O4) formula("=AVERAGE(B2:B75)")
+googlesheets put using "`SS'", sheet("Auto") cell(O5) formula("=STDEV(B2:B75)")
 
 
 *=============================================================================
@@ -109,7 +109,7 @@ forvalues i = 1/`=_N' {
 }
 restore
 
-* tx2036style below is the authors' internal house style (off by default);
+* tx2036style below is the author's internal house style (off by default);
 * these tests use it to exercise that code path.
 googlesheets addchart using "`SS'", sheet("Auto") type(column)                ///
     domain(W101:W102) series(X101:X102)                                        ///
@@ -121,14 +121,14 @@ googlesheets addchart using "`SS'", sheet("Auto") type(column)                //
 
 * (8b) Scatter -- price vs mpg
 googlesheets addchart using "`SS'", sheet("Auto") type(scatter)                ///
-    domain(H2:H75) series(D2:D75)                                              ///
+    domain(C2:C75) series(B2:B75)                                              ///
     names("Price")                                                             ///
     title("Price vs mpg")                                                      ///
     xlabel("mpg") ylabel("Price (USD)")                                        ///
     tx2036style legendpos(NONE)                                                ///
     targetsheet("Auto") anchor(O35) width(560) height(340)
 
-* (8c) Bar (horizontal) -- top 10 by price
+* (8c) Bar (horizontal) -- the first 10 makes, sorted by price
 preserve
 keep if _n <= 10
 gsort -price
@@ -146,7 +146,7 @@ restore
 googlesheets addchart using "`SS'", sheet("Auto") type(bar)                    ///
     domain(W201:W210) series(X201:X210)                                        ///
     names("Price")                                                             ///
-    title("Top 10 makes by price (first 10 rows)")                              ///
+    title("First 10 makes, sorted by price")                                   ///
     tx2036style legendpos(NONE)                                                ///
     targetsheet("Auto") anchor(O60) width(560) height(420)
 
@@ -174,7 +174,7 @@ googlesheets addchart using "`SS'", sheet("Auto") type(donut)                  /
 *=============================================================================
 * (9) Read the Sheet back into Stata for a round-trip QA check
 *=============================================================================
-googlesheets import using "`SS'", sheet("Auto") range("A1:M75") firstrow clear
+googlesheets import using "`SS'", sheet("Auto") range("A1:L75") firstrow clear
 
 display as result _n "Round-tripped data:"
 list make price mpg foreign in 1/5, abbrev(15) noobs
