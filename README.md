@@ -187,7 +187,7 @@ googlesheets addchart using "..." , sheet("Auto") type(donut)      ///
     targetsheet("Auto") anchor(D2)
 ```
 
-Charts use the Sheets default theme unless you pass `colors("...|...")`. Pie and donut charts ignore `colors()` and `header`; Google Sheets chooses their slice colors. The `tx2036style` option is an internal house style used in the author's own workflows (a navy Montserrat title and a matching palette). It is off unless you ask for it, and you do not need it; if the Montserrat font is unavailable, Sheets uses its default font and the chart is still made.
+Charts use the Sheets default theme unless you pass `colors("...|...")`. Pie and donut charts ignore `colors()` and `header`; Google Sheets chooses their slice colors.
 
 ### Full worked example with `sysuse auto`
 
@@ -207,7 +207,7 @@ Charts use the Sheets default theme unless you pass `colors("...|...")`. Pie and
 
 ## Companion book
 
-`googlesheets` is used in Chapters 11 and 12 of:
+`googlesheets` is used in Chapter 11 of:
 
 Booth, E. A., and E. Teas. January 2027. *Applied Program Evaluation Using Stata:
 A Practical Workflow from Data to Deliverables*. Austin, TX: Applied Evidence Press.

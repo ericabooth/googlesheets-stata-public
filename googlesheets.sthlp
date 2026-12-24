@@ -466,7 +466,7 @@ by {bf:|}.  {cmd:googlesheets addsheet} stores {cmd:r(title)} and
 {title:Companion book}
 
 {pstd}
-{cmd:googlesheets} is used in Chapters 11 and 12 of:{p_end}
+{cmd:googlesheets} is used in Chapter 11 of:{p_end}
 
 {phang}
 Booth, E. A., and E. Teas.  January 2027.
