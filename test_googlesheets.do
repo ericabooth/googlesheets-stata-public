@@ -5,7 +5,7 @@
 *! reproducible on any machine.
 *!
 *! Walks through:
-*!   ping  ->  list  ->  addsheet  ->  export  ->  format header  ->
+*!   ping  ->  addsheet  ->  export  ->  format header  ->
 *!   put (string / value / matrix)  ->  addchart x 4  ->
 *!   import (read back)  ->  deletesheet
 *!

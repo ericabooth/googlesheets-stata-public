@@ -81,7 +81,7 @@ The package uses an **OAuth Desktop client** so calls run as your own Google ide
 
    Or, on macOS, if you keep the JSON in Google Drive so it's the same on every machine, find the Google Drive for desktop folder under `~/Library/CloudStorage`. On Linux or Windows (where the Drive letter varies), give the full path as in the one-line form above.
    ```stata
-   if "`c(os)'" == "MacOSX" {
+   if "`c(os)'" == "MacOSX" | strpos("`c(machine_type)'", "Mac") {
        local _gd_base "/Users/`c(username)'/Library/CloudStorage"
        local _gd_folders : dir "`_gd_base'" dirs "GoogleDrive-*"
        local _gd_folder  : word 1 of `_gd_folders'
@@ -196,7 +196,7 @@ Charts use the Sheets default theme unless you pass `colors("...|...")`. Pie and
 ## Behaviour to know about
 
 - **`import` needs `clear` when data are in memory**, as `import excel` does. Without it the command stops with error 4 ("no; data in memory would be lost"). The data in memory are replaced only after the Sheet has been read. With `firstrow`, variable names are lowercased, as `import delimited` does by default (`Timestamp` becomes `timestamp`). `import` stores `r(N)`, `r(k)`, `r(spreadsheet)` and `r(sheet)`.
-- **`export` keeps string variables as text.** Numeric variables are written as numbers; a string variable such as a ZIP code `"00123"` keeps its leading zeros, and `"1e5"` or `"2026-01-01"` is stored as typed. A formula stored in a string variable (`=SUM(...)`) is also written as text, not evaluated; use `put ..., formula()` to place a live formula. Numeric variables with value labels are written as their labels.
+- **`export` keeps string variables as text.** Numeric variables are written as numbers; a string variable such as a ZIP code `"00123"` keeps its leading zeros, and `"1e5"` or `"2026-01-01"` is stored as typed. A formula stored in a string variable (`=SUM(...)`) is also written as text, not evaluated; use `put ..., formula()` to place a live formula. Numeric variables with value labels are written as their labels, and date variables as their displayed dates (`05jul2026`).
 - **Floats keep their displayed precision.** A `float` variable is sent at float precision (3.58, not 3.5799999).
 - **`format ..., range()`** may name its own tab (`'Auto'!A1:B2`); it is used as given.
 - **`verbose`** prints the helper command and its result, and has the helper write its full reply (with any Python traceback) to a `.json` file next to its result file. Without `verbose` no such file is left in the temporary folder.

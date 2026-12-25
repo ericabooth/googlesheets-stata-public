@@ -99,14 +99,16 @@ the Sheet has been read, so a failed read leaves them in place.  With
 {cmd:firstrow}, row 1 becomes the variable names; they are lowercased, as
 {cmd:import delimited} does by default (a header {bf:Timestamp} becomes the
 variable {bf:timestamp}).  {cmd:since()} still takes the header text as it
-appears in the Sheet.{p_end}
+appears in the Sheet.  {cmd:stringall} reads every column as a string, which
+keeps the leading zeros of a ZIP code.{p_end}
 
 {phang}{ul:export} writes numeric variables as numbers and string variables as
 text.  A string such as {bf:"00123"} keeps its leading zeros, and {bf:"1e5"} or
 {bf:"2026-01-01"} is stored as typed rather than converted to a number or a
 date.  (Each string cell is sent with Sheets' leading-apostrophe "store as
 text" marker, which Sheets does not display.)  Numeric variables with value
-labels are written as their labels, as {cmd:export delimited} does.  A
+labels are written as their labels, and date variables as their displayed
+dates ({bf:05jul2026}), as {cmd:export delimited} does.  A
 {cmd:float} variable is written at float precision: 3.58 is sent
 as 3.58, not as 3.5799999, the digits of its binary value.  Without
 {cmd:append}, {cmd:export} writes over the cells from {cmd:range()} on and
@@ -180,7 +182,7 @@ path works everywhere.{p_end}
 {bf:~/Library/CloudStorage}.  The lines below find that folder; on Linux or
 Windows (where the Drive letter varies), give the full path instead, as in
 the simple form above.{p_end}
-{phang}{cmd}if "`c(os)'" == "MacOSX" {c -(}{p_end}
+{phang}{cmd}if "`c(os)'" == "MacOSX" | strpos("`c(machine_type)'", "Mac") {c -(}{p_end}
 {phang}{cmd}    local _gd_base "/Users/`c(username)'/Library/CloudStorage"{p_end}
 {phang}{cmd}    local _gd_folders : dir "`_gd_base'" dirs "GoogleDrive-*"{p_end}
 {phang}{cmd}    local _gd_folder  : word 1 of `_gd_folders'{p_end}
@@ -266,7 +268,7 @@ and the Sheet has no header.{p_end}
 It works on any range, not just headers (e.g. highlighting a totals row).{p_end}
 
 
-{dlgtab:4.  Format a numeric column as a percentage / currency}
+{dlgtab:4.  Format a numeric column with one decimal / as currency}
 
 {phang}{cmd}googlesheets format using "$SS", sheet("Auto") range("C2:C75") numfmt("0.0"){p_end}
 {phang}{cmd}googlesheets format using "$SS", sheet("Auto") range("B2:B75") numfmt("\$#,##0"){p_end}
@@ -285,7 +287,8 @@ to every cell in the range.{p_end}
 {phang}{cmd}googlesheets put using "$SS", sheet("Auto") cell(O4) formula("=AVERAGE(B2:B75)"){p_end}
 
 {pstd}{cmd:value(#)} writes a number.  {cmd:string("text")} writes text
-verbatim.  {cmd:formula("=...")} writes a Sheets formula; the cell
+as if you had typed it in the cell, so {bf:00123} becomes 123; start the text
+with an apostrophe to keep it as it is.  {cmd:formula("=...")} writes a Sheets formula; the cell
 displays the computed result.{p_end}
 
 
