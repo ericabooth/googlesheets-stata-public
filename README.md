@@ -191,7 +191,7 @@ Charts use the Sheets default theme unless you pass `colors("...|...")`. Pie and
 
 ### Full worked example with `sysuse auto`
 
-[test_googlesheets.do](test_googlesheets.do), in this repository, is an end-to-end exercise of about 190 lines using Stata's built-in `auto` dataset: it builds a fresh tab, brands the header, drops a correlation matrix off to the side, inserts four charts (column / scatter / bar / donut), reads the Sheet back, and tears the tab down. Set `$GS_CLIENT` and `$GS_TEST_SHEET` and run it against any Sheet you own.
+[test_googlesheets.do](test_googlesheets.do), in this repository, is an end-to-end exercise of about 210 lines using Stata's built-in `auto` dataset: it builds a fresh tab, brands the header, drops a correlation matrix off to the side, inserts four charts (column / scatter / bar / donut), reads the Sheet back, and tears the tab down. Set `$GS_CLIENT` and `$GS_TEST_SHEET` and run it against any Sheet you own.
 
 ## Behaviour to know about
 
@@ -199,7 +199,7 @@ Charts use the Sheets default theme unless you pass `colors("...|...")`. Pie and
 - **`export` keeps string variables as text.** Numeric variables are written as numbers; a string variable such as a ZIP code `"00123"` keeps its leading zeros, and `"1e5"` or `"2026-01-01"` is stored as typed. A formula stored in a string variable (`=SUM(...)`) is also written as text, not evaluated; use `put ..., formula()` to place a live formula. Numeric variables with value labels are written as their labels, and date variables as their displayed dates (`05jul2026`).
 - **Floats keep their displayed precision.** A `float` variable is sent at float precision (3.58, not 3.5799999).
 - **`format ..., range()`** may name its own tab (`'Auto'!A1:B2`); it is used as given.
-- **`verbose`** prints the helper command and its result, and has the helper write its full reply (with any Python traceback) to a `.json` file next to its result file. Without `verbose` no such file is left in the temporary folder.
+- **`verbose`** prints the helper command and its result, and has the helper write its full reply (with any Python traceback) to a `.json` file next to its result file. The arguments file, and for `export` the data sent, stay there too, so you can run the printed command again in a terminal; delete them when you are done. Without `verbose` no such file is left in the temporary folder.
 - **`put ..., matrix()` writes missing values as blank cells**, clearing whatever was in them. `value(.)` blanks a single cell.
 - **`addchart` checks `type()`**: column, bar, stacked_column, stacked_bar, line, area, scatter, pie or donut. Anything else is an error.
 - **Spreadsheet URLs** may be the plain `.../spreadsheets/d/<id>/edit` form or the multi-account `.../spreadsheets/u/1/d/<id>/edit` form; a bare id works too.

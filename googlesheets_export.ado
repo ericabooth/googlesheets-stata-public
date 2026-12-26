@@ -1,4 +1,4 @@
-*! googlesheets_export v0.1.3  2026-11-09
+*! googlesheets_export v0.1.4  2026-12-25
 *! The column types go to the helper with the data, so a string variable stays
 *! text in the Sheet ("00123" keeps its leading zeros).
 *! Export the current Stata dataset to a Google Sheet range.
@@ -24,7 +24,7 @@ program define googlesheets_export
         FIRSTrow(string) KEYfile(string) TOKENfile(string) VERBose ]
 
     if "`firstrow'" != "" & "`firstrow'" != "variables" {
-        display as error "firstrow() accepts only `variables' (write var names as row 1)"
+        display as error "firstrow() accepts only variables (write var names as row 1)"
         exit 198
     }
     if "`range'" == "" local range "A1"
@@ -35,6 +35,16 @@ program define googlesheets_export
 
     * Dump current data to a temp TSV.  The helper will read it.
     tempfile datain
+    * With verbose the TSV stays, so the printed command can be run again.
+    if "`verbose'" != "" {
+        local k 1
+        capture confirm new file `"`datain'_`k'.tsv"'
+        while _rc == 602 {
+            local ++k
+            capture confirm new file `"`datain'_`k'.tsv"'
+        }
+        local datain `"`datain'_`k'.tsv"'
+    }
     quietly export delimited using `"`datain'"', delimiter(tab) quote ///
         `=cond("`firstrow'" != "", "", "novarnames")' replace
 

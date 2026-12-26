@@ -1,5 +1,8 @@
-*! googlesheets v0.1.7  2026-11-09
+*! googlesheets v0.1.8  2026-12-25
 * Versions
+*   0.1.8  2026-12-25  export, append reports the number of cells written; with
+*                      verbose, the printed helper command can be run again;
+*                      addchart prints a note when names() is given
 *   0.1.7  2026-11-09  tab names, ranges, and text may contain apostrophes; export
 *                      sends floats at float precision; put value() accepts 5.
 *                      and +5

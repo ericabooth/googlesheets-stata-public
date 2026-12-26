@@ -1,4 +1,4 @@
-*! googlesheets_addchart v0.2.3  2026-11-09
+*! googlesheets_addchart v0.2.4  2026-12-25
 *! Insert a chart object into a Google Sheet via spreadsheets.batchUpdate.
 *! tx2036style is an INTERNAL house style for the authors' own workflows
 *! (Montserrat title, navy title colour, house palette).  It is off unless
@@ -10,7 +10,6 @@
 *!            scatter | pie | donut)                                      ///
 *!       domain("A2:A6")                                                  ///
 *!       series("B2:B6")        (one or more, pipe-separated for multi)   ///
-*!       [names("Texas|ESC 13|ESC 4")]                                    ///
 *!       [colors("#1B2D55|#D44500|#2B6CB0")]                              ///
 *!       [title("Finding-first headline")]                                ///
 *!       [xlabel("...")] [ylabel("...")]                                  ///
@@ -22,8 +21,9 @@
 *!       [width(540)] [height(360)]                                       ///
 *!       [keyfile() tokenfile() verbose]
 *!
-*! Multiple series: pass them in `series()' separated by `|', and pass
-*! parallel lists in `names()' and `colors()'.
+*! Multiple series: pass them in `series()' separated by `|', and pass a
+*! parallel list in `colors()'.  Sheets takes legend labels from the header
+*! cells (see `header'); names() is accepted and prints a note that says so.
 
 program define googlesheets_addchart
     version 17.0
@@ -188,4 +188,14 @@ program define googlesheets_addchart
         display as text `"  anchored at:   `macval(sheet)'!`macval(anchor)'"'
     }
     display as text   `"  new chartId:   `macval(cid)'"'
+    * The Sheets API has no field for a series label, so names() cannot be sent.
+    if `"`macval(names)'"' != "" {
+        if inlist("`type'", "pie", "donut") {
+            display as text "  note: names() was not used; a `type' legend shows the domain() cells."
+        }
+        else {
+            display as text "  note: names() was not used; Google Sheets takes legend labels from header"
+            display as text "        cells. Start domain() and series() at the header row and add header."
+        }
+    }
 end

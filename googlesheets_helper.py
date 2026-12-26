@@ -2,6 +2,8 @@
 """
 googlesheets_helper.py -- Python backend for the Stata `googlesheets` package.
 
+v0.1.8 (2026-12-25): append reports the number of cells written.
+
 v0.1.7 (2026-11-09): a float column from export is sent as the shortest
 decimal that gives back the same float (3.58, not 3.5799999); a range that
 names its own tab ('Auto'!A1:B2) is used as given; the <out>.json sidecar
@@ -523,6 +525,7 @@ def cmd_append_range(args, sheets, drive):
         body={"values": values},
     ).execute()
     return {
+        "updatedCells": resp.get("updates", {}).get("updatedCells"),
         "updatedRange": resp.get("updates", {}).get("updatedRange"),
         "updatedRows":  resp.get("updates", {}).get("updatedRows"),
     }
@@ -745,7 +748,8 @@ def cmd_add_chart(args, sheets, drive):
                         line | area | scatter | pie | donut
         domain_range:   A1 of the domain (category / x-axis) cells, e.g. "A3:A8"
         series_ranges:  list of A1 ranges, one per series, e.g. ["B3:B8","C3:C8"]
-        series_names:   optional list of legend labels (per series)
+        series_names:   accepted, not used: the Sheets API has no field for a
+                        series label and takes it from the header cell
         series_colors:  optional list of hex strings (#1B2D55) per series
         title:          chart title
         subtitle:       chart subtitle (basic charts only)

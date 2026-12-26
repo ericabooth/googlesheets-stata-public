@@ -1,5 +1,5 @@
 {smcl}
-{* *! googlesheets v0.1.7  2026-11-09}{...}
+{* *! googlesheets v0.1.8  2026-12-25}{...}
 {cmd:help googlesheets}{...}
 {viewerjumpto "Syntax"      "googlesheets##syntax"}{...}
 {viewerjumpto "Subcommands" "googlesheets##subcommands"}{...}
@@ -125,8 +125,8 @@ case); anything else is an error.  {cmd:subtitle()} adds a line under the
 title, and {cmd:header} marks the first row of {cmd:domain()} and
 {cmd:series()} as labels rather than data.  Google Sheets takes a series'
 legend label from its header cell: start {cmd:domain()} and {cmd:series()} at
-the header row and add {cmd:header}.  {cmd:names()} is accepted but has no
-effect.  Pie and donut charts ignore {cmd:colors()} and {cmd:header}; Google
+the header row and add {cmd:header}.  {cmd:names()} is accepted but not
+used, and the command prints a note that says so.  Pie and donut charts ignore {cmd:colors()} and {cmd:header}; Google
 Sheets chooses their slice colors.{p_end}
 
 {phang}{ul:format} takes {cmd:range()} with or without a tab name; a range
@@ -136,7 +136,7 @@ that names its own tab ({bf:'Auto'!A1:B2}) is used as given.{p_end}
 {p2colset 9 25 27 2}{...}
 {p2col :{cmd:keyfile(}{it:path}{cmd:)}}OAuth Desktop client JSON (overrides {cmd:$GS_CLIENT}){p_end}
 {p2col :{cmd:tokenfile(}{it:path}{cmd:)}}OAuth token cache file (overrides {cmd:$GS_TOKEN}){p_end}
-{p2col :{cmd:verbose}}echo the underlying Python invocation + Sheets API result; the helper also writes its full reply, with any Python traceback, to a {bf:.json} file next to its result file (the path is printed){p_end}
+{p2col :{cmd:verbose}}echo the underlying Python invocation + Sheets API result; the helper also writes its full reply, with any Python traceback, to a {bf:.json} file next to its result file (the path is printed). The arguments file, and for {cmd:export} the data sent, stay in the temporary folder, so you can run the printed command again in a terminal; delete them when you are done{p_end}
 {p2colreset}{...}
 
 {marker setup}{...}

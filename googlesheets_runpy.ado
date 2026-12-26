@@ -1,5 +1,7 @@
-*! googlesheets_runpy v0.1.2  2026-11-09
-*! With verbose, the helper also writes its full payload next to the result file.
+*! googlesheets_runpy v0.1.3  2026-12-25
+*! With verbose, the helper also writes its full payload next to the result file,
+*! and the arguments file is kept there too, so the printed command can be run
+*! again in a terminal.
 *! Shell into googlesheets_helper.py with an args JSON file, then surface
 *! the status/message/error fields PLUS the raw result-file contents in
 *! r() macros.  INTERNAL helper.
@@ -40,6 +42,22 @@ program define googlesheets_runpy, rclass
     }
 
     if "`verbose'" != "" {
+        * Stata erases tempfiles when a program ends and uses their names
+        * again.  Run from copies with names of their own, so the command
+        * printed here still does the same thing afterwards.
+        local k 1
+        capture confirm new file `"`outjson'_`k'.args.json"'
+        while _rc == 602 {
+            local ++k
+            capture confirm new file `"`outjson'_`k'.args.json"'
+        }
+        capture copy `"`args'"' `"`outjson'_`k'.args.json"'
+        if !_rc {
+            local args    `"`outjson'_`k'.args.json"'
+            local outjson `"`outjson'_`k'.out"'
+            quietly file open `gsfh' using `"`outjson'"', write text replace
+            file close `gsfh'
+        }
         display as text `"[googlesheets] `PY' "`helper'" "`args'" "`outjson'" verbose"'
     }
     quietly shell `PY' "`helper'" "`args'" "`outjson'" `verbose'

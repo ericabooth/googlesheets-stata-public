@@ -181,7 +181,25 @@ list make price mpg foreign in 1/5, abbrev(15) noobs
 
 
 *=============================================================================
-* (10) Clean up
+* (10) append reports its cell count; names() prints a note; firstrow() checks
+*      its argument
+*=============================================================================
+keep in 1/2
+tempfile glog
+quietly log using `"`glog'"', text replace name(gs10)
+googlesheets export using "`SS'", sheet("Auto") append
+googlesheets addchart using "`SS'", sheet("Auto") type(line)                   ///
+    domain(A1:A10) series(B1:B10) header names("Price") anchor(O120)
+quietly log close gs10
+local logtext = fileread(`"`glog'"')
+assert strpos(`"`logtext'"', "(`=_N*c(k)' cells)") > 0
+assert strpos(`"`logtext'"', "names() was not used") > 0
+capture googlesheets export using "`SS'", sheet("Auto") firstrow(yes)
+assert _rc == 198
+
+
+*=============================================================================
+* (11) Clean up
 *=============================================================================
 googlesheets deletesheet, spreadsheet("`SS'") title("Auto")
 
