@@ -372,7 +372,8 @@ def _since_ge(cell, threshold):
         pass
     _FMTS = ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M", "%Y-%m-%d",
              "%m/%d/%Y %H:%M:%S", "%m/%d/%Y %H:%M", "%m/%d/%Y",
-             "%Y/%m/%d %H:%M:%S", "%Y/%m/%d")
+             "%Y/%m/%d %H:%M:%S", "%Y/%m/%d",
+             "%d%b%Y %H:%M:%S", "%d%b%Y")  # as Stata displays %tc and %td
     da, db = _parse_dt(a, _FMTS), _parse_dt(b, _FMTS)
     if da is not None and db is not None:
         return da >= db
