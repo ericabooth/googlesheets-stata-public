@@ -17,8 +17,8 @@
 *!   tail(N)        keep only the last N rows (after `since' filter)
 *!
 *! Form-data shortcuts: combine `since' + `tail' to grab "new responses
-*! since X" or "the most recent N responses" without dragging the full
-*! Form Responses tab through every refresh.
+*! since X" or "the most recent N responses".  The helper reads the tab
+*! and passes only those rows to Stata.
 
 program define googlesheets_import, rclass
     version 17.0

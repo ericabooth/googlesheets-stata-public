@@ -134,7 +134,7 @@ that names its own tab ({bf:'Auto'!A1:B2}) is used as given.{p_end}
 
 {phang}Every subcommand accepts these common options:{p_end}
 {p2colset 9 25 27 2}{...}
-{p2col :{cmd:keyfile(}{it:path}{cmd:)}}OAuth Desktop client JSON (overrides {cmd:$GS_CLIENT}){p_end}
+{p2col :{cmd:keyfile(}{it:path}{cmd:)}}OAuth Desktop client JSON (overrides {cmd:$GS_CLIENT}); without either one, {cmd:googlesheets} looks for {bf:.config/stata-googlesheets/client.json} in your home folder ({bf:%APPDATA%\stata-googlesheets\client.json} on Windows){p_end}
 {p2col :{cmd:tokenfile(}{it:path}{cmd:)}}OAuth token cache file (overrides {cmd:$GS_TOKEN}){p_end}
 {p2col :{cmd:verbose}}echo the underlying Python invocation + Sheets API result; the helper also writes its full reply, with any Python traceback, to a {bf:.json} file next to its result file (the path is printed). The arguments file, and for {cmd:export} the data sent, stay in the temporary folder, so you can run the printed command again in a terminal; delete them when you are done{p_end}
 {p2colreset}{...}
@@ -200,8 +200,8 @@ a browser for Google sign-in (one time per machine); click {bf:Allow}, and a
 refresh token is cached next to the client JSON ({bf:token.json}, mode 0600).
 All future calls are silent.{p_end}
 
-{pstd}On the very first invocation the package also creates a private Python
-virtualenv at {bf:.config/stata-googlesheets/venv} in your home folder
+{pstd}On the very first invocation, unless your Python can already import the
+Google libraries, the package also creates a private Python virtualenv at {bf:.config/stata-googlesheets/venv} in your home folder
 ({bf:%APPDATA%\stata-googlesheets\venv} on Windows) and pip-installs the
 Google client libraries into it.  The user's system Python is left untouched.{p_end}
 

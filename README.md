@@ -112,7 +112,7 @@ If `$GS_CLIENT` is empty after restart, your `profile.do` isn't being read; see 
 
 - **No per-Sheet sharing.** OAuth uses your own Google identity, so the package can read or write any Sheet you can already open in your browser.
 - **The JSON alone does not open your Sheets.** It identifies the app (a client ID and a client secret). The credential that gives access is the per-user token in `token.json`. Keep both files out of shared and public folders.
-- **Python deps are auto-installed in a private venv.** On the very first call the package creates `.config/stata-googlesheets/venv` in your home folder (`%APPDATA%\stata-googlesheets\venv` on Windows) and pip-installs `google-api-python-client`, `google-auth`, and `google-auth-oauthlib` into it. The user's system Python is left untouched. Subsequent calls re-exec into the venv automatically.
+- **Python deps are auto-installed in a private venv.** On the very first call, unless your Python can already import the Google libraries, the package creates `.config/stata-googlesheets/venv` in your home folder (`%APPDATA%\stata-googlesheets\venv` on Windows) and pip-installs `google-api-python-client`, `google-auth`, and `google-auth-oauthlib` into it. The user's system Python is left untouched. Subsequent calls re-exec into the venv automatically.
 
 ### Trade-off
 

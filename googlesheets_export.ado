@@ -9,7 +9,8 @@
 *!
 *! Options:
 *!   sheet(name)            sheet (tab) to write to
-*!   range(A1)              top-left cell (default: A1).  Ignored when append.
+*!   range(A1)              top-left cell (default: A1).  With append, a cell in the
+*!                          table that gets the new rows.
 *!   replace                overwrite (default behaviour); kept for symmetry
 *!                          with `export excel'
 *!   append                 append rows to the end of the existing data

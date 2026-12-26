@@ -26,7 +26,7 @@ API's "not supported for this document" 400.
 
 The Stata side writes a JSON args file, shells into this script with the args
 file as the first argument and an output file as the second, then reads the
-JSON the script writes back.  All Google Sheets / Drive API calls happen here.
+key=value reply the script writes back.  All Google Sheets / Drive API calls happen here.
 
 Auth: OAuth 2.0 Desktop client.  On first run, opens a browser for the user
 to consent to the Sheets + Drive scopes; afterward, a cached refresh token
@@ -35,7 +35,7 @@ in `token_json` is used silently.
 Subcommands (set via args.subcommand):
     read_range, write_range, append_range, clear_range,
     list_sheets, add_sheet, delete_sheet, rename_sheet,
-    format_range, get_metadata, ping
+    format_range, get_metadata, ping, create_spreadsheet, add_chart
 
 This file is bundled with the Stata package; it is not on the user's PATH
 and is invoked exclusively by the googlesheets_*.ado wrappers.
