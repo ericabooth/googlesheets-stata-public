@@ -1,4 +1,4 @@
-*! googlesheets_renamesheet v0.1.1  2026-11-09
+*! googlesheets_renamesheet v0.1.2  2026-12-27
 *! Rename a sheet (tab) in a Google Sheet.
 *!   googlesheets renamesheet, spreadsheet("<id-or-url>") from("Old") to("New")
 
@@ -36,7 +36,7 @@ program define googlesheets_renamesheet
 
     googlesheets_runpy, args(`"`argjson'"') `verbose'
     if "`r(status)'" != "ok" {
-        display as error "googlesheets renamesheet: `r(error)' -- `r(message)'"
+        mata: errprintf("%s\n", "googlesheets renamesheet: " + st_global("r(error)") + " -- " + st_global("r(message)"))
         exit 198
     }
     display as result _n "[googlesheets renamesheet]"

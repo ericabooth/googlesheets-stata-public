@@ -1,4 +1,4 @@
-*! googlesheets_create v0.1.2  2026-11-09
+*! googlesheets_create v0.1.3  2026-12-27
 *! Create a brand-new Google Sheet (spreadsheet) in the user's Drive and
 *! return its id and URL, so a script can build a report from scratch.
 *!   googlesheets create, title("My report") [sheettitle("Data")            ///
@@ -44,16 +44,16 @@ program define googlesheets_create, rclass
 
     googlesheets_runpy, args(`"`argjson'"') `verbose'
     if "`r(status)'" != "ok" {
-        display as error "googlesheets create: `r(error)' -- `r(message)'"
+        mata: errprintf("%s\n", "googlesheets create: " + st_global("r(error)") + " -- " + st_global("r(message)"))
         exit 198
     }
-    local content `"`r(content)'"'
-    _gs_field, content(`"`content'"') key("spreadsheetId")
-    local new_id `"`r(value)'"'
-    _gs_field, content(`"`content'"') key("spreadsheetUrl")
-    local new_url `"`r(value)'"'
-    _gs_field, content(`"`content'"') key("title")
-    local new_title `"`r(value)'"'
+    mata: st_local("content", st_global("r(content)"))
+    _gs_field, content(`"`macval(content)'"') key("spreadsheetId")
+    mata: st_local("new_id", st_global("r(value)"))
+    _gs_field, content(`"`macval(content)'"') key("spreadsheetUrl")
+    mata: st_local("new_url", st_global("r(value)"))
+    _gs_field, content(`"`macval(content)'"') key("title")
+    mata: st_local("new_title", st_global("r(value)"))
 
     display as result _n "[googlesheets create]"
     display as text   `"  created:  `macval(new_title)'"'
@@ -63,5 +63,5 @@ program define googlesheets_create, rclass
     return local id          `"`new_id'"'
     return local url         `"`new_url'"'
     return local spreadsheet `"`new_url'"'
-    return local title       `"`new_title'"'
+    return local title       `"`macval(new_title)'"'
 end

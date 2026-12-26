@@ -489,6 +489,10 @@ def _read_values_from_args(args):
                     out.append(_as_float32(c))
                 else:
                     out.append(_as_number(c))
+            # csv.reader returns [] for a blank line (one variable, missing).
+            # The API leaves the cells that a short row does not name as they
+            # were, so send a blank for each of them.
+            out += [""] * (len(col_types or "") - len(out))
             rows.append(out)
     return rows
 

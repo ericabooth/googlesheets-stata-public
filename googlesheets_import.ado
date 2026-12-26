@@ -1,4 +1,4 @@
-*! googlesheets_import v0.1.5  2026-12-27
+*! googlesheets_import v0.1.6  2026-12-27
 *! Import a range of cells from a Google Sheet into the current Stata
 *! dataset.  Modelled on `import excel using ...'.
 *!
@@ -101,14 +101,14 @@ program define googlesheets_import, rclass
 
     googlesheets_runpy, args(`"`argjson'"') `verbose'
     if "`r(status)'" != "ok" {
-        display as error "googlesheets import: `r(error)' -- `r(message)'"
+        mata: errprintf("%s\n", "googlesheets import: " + st_global("r(error)") + " -- " + st_global("r(message)"))
         exit 198
     }
 
-    local content `"`r(content)'"'
-    _gs_field, content(`"`content'"') key("nrows")
+    mata: st_local("content", st_global("r(content)"))
+    _gs_field, content(`"`macval(content)'"') key("nrows")
     local nrows = real("`r(value)'")
-    _gs_field, content(`"`content'"') key("ncols")
+    _gs_field, content(`"`macval(content)'"') key("ncols")
     local ncols = real("`r(value)'")
 
     capture confirm file `"`dataout'"'
@@ -140,5 +140,5 @@ program define googlesheets_import, rclass
     return scalar N = _N
     return scalar k = c(k)
     return local spreadsheet `"`using'"'
-    return local sheet       `"`sheet'"'
+    return local sheet       `"`macval(sheet)'"'
 end

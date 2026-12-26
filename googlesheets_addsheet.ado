@@ -1,4 +1,4 @@
-*! googlesheets_addsheet v0.1.1  2026-11-09
+*! googlesheets_addsheet v0.1.2  2026-12-27
 *! Add a new sheet (tab) to a Google Sheet.
 *!   googlesheets addsheet, spreadsheet("<id-or-url>") title("New Tab")    ///
 *!       [rows(1000) cols(26) index(0) keyfile() tokenfile() verbose]
@@ -45,19 +45,19 @@ program define googlesheets_addsheet, rclass
 
     googlesheets_runpy, args(`"`argjson'"') `verbose'
     if "`r(status)'" != "ok" {
-        display as error "googlesheets addsheet: `r(error)' -- `r(message)'"
+        mata: errprintf("%s\n", "googlesheets addsheet: " + st_global("r(error)") + " -- " + st_global("r(message)"))
         exit 198
     }
-    local content `"`r(content)'"'
-    _gs_field, content(`"`content'"') key("title")
-    local new_title `"`r(value)'"'
-    _gs_field, content(`"`content'"') key("sheetId")
-    local new_id `"`r(value)'"'
+    mata: st_local("content", st_global("r(content)"))
+    _gs_field, content(`"`macval(content)'"') key("title")
+    mata: st_local("new_title", st_global("r(value)"))
+    _gs_field, content(`"`macval(content)'"') key("sheetId")
+    mata: st_local("new_id", st_global("r(value)"))
 
     display as result _n "[googlesheets addsheet]"
     display as text   `"  added tab:  `macval(new_title)'  (sheetId=`macval(new_id)')"'
     display as text   `"  in:         `macval(spreadsheet)'"'
 
-    return local title    `"`new_title'"'
-    return local sheetId  `"`new_id'"'
+    return local title    `"`macval(new_title)'"'
+    return local sheetId  `"`macval(new_id)'"'
 end

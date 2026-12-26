@@ -1,4 +1,4 @@
-*! googlesheets_put v0.1.4  2026-12-27
+*! googlesheets_put v0.1.5  2026-12-27
 *! A missing value in matrix(), or value(.), blanks the cell.
 *! Surgical placement of a single value, formula, or matrix into specific
 *! cells of a Google Sheet.  Modelled on Stata's `putexcel'.
@@ -156,12 +156,12 @@ program define googlesheets_put
 
     googlesheets_runpy, args(`"`argjson'"') `verbose'
     if "`r(status)'" != "ok" {
-        display as error "googlesheets put: `r(error)' -- `r(message)'"
+        mata: errprintf("%s\n", "googlesheets put: " + st_global("r(error)") + " -- " + st_global("r(message)"))
         exit 198
     }
-    local content `"`r(content)'"'
-    _gs_field, content(`"`content'"') key("updatedRange")
-    local upd `"`r(value)'"'
+    mata: st_local("content", st_global("r(content)"))
+    _gs_field, content(`"`macval(content)'"') key("updatedRange")
+    mata: st_local("upd", st_global("r(value)"))
 
     display as result _n "[googlesheets put]"
     display as text   `"  spreadsheet: `macval(using)'"'

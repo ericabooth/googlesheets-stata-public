@@ -1,4 +1,4 @@
-*! googlesheets_deletesheet v0.1.1  2026-11-09
+*! googlesheets_deletesheet v0.1.2  2026-12-27
 *! Delete a sheet (tab) from a Google Sheet by title.
 *!   googlesheets deletesheet, spreadsheet("<id-or-url>") title("Old Tab")
 
@@ -33,7 +33,7 @@ program define googlesheets_deletesheet
 
     googlesheets_runpy, args(`"`argjson'"') `verbose'
     if "`r(status)'" != "ok" {
-        display as error "googlesheets deletesheet: `r(error)' -- `r(message)'"
+        mata: errprintf("%s\n", "googlesheets deletesheet: " + st_global("r(error)") + " -- " + st_global("r(message)"))
         exit 198
     }
     display as result _n "[googlesheets deletesheet]"

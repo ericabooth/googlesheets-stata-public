@@ -1,4 +1,4 @@
-*! googlesheets_addchart v0.2.4  2026-12-25
+*! googlesheets_addchart v0.2.5  2026-12-27
 *! Insert a chart object into a Google Sheet via spreadsheets.batchUpdate.
 *! tx2036style is an INTERNAL house style for the authors' own workflows
 *! (Montserrat title, navy title colour, house palette).  It is off unless
@@ -168,12 +168,12 @@ program define googlesheets_addchart
 
     googlesheets_runpy, args(`"`argjson'"') `verbose'
     if "`r(status)'" != "ok" {
-        display as error "googlesheets addchart: `r(error)' -- `r(message)'"
+        mata: errprintf("%s\n", "googlesheets addchart: " + st_global("r(error)") + " -- " + st_global("r(message)"))
         exit 198
     }
-    local content `"`r(content)'"'
-    _gs_field, content(`"`content'"') key("chartId")
-    local cid `"`r(value)'"'
+    mata: st_local("content", st_global("r(content)"))
+    _gs_field, content(`"`macval(content)'"') key("chartId")
+    mata: st_local("cid", st_global("r(value)"))
 
     display as result _n "[googlesheets addchart]"
     display as text   `"  spreadsheet:   `macval(using)'"'

@@ -1,4 +1,4 @@
-*! googlesheets_ping v0.1.1  2026-11-09
+*! googlesheets_ping v0.1.2  2026-12-27
 *! Sanity check: confirm OAuth + Sheets API both work against a target Sheet.
 *! Displays the spreadsheet title and the list of sheet (tab) names.
 *!
@@ -35,18 +35,18 @@ program define googlesheets_ping, rclass
 
     googlesheets_runpy, args(`"`argjson'"') `verbose'
     if "`r(status)'" != "ok" {
-        display as error "googlesheets ping: `r(error)' -- `r(message)'"
+        mata: errprintf("%s\n", "googlesheets ping: " + st_global("r(error)") + " -- " + st_global("r(message)"))
         exit 198
     }
 
     * Cache the in-memory result content -- subsequent _gs_field calls
     * are rclass and would otherwise overwrite r().
-    local content `"`r(content)'"'
+    mata: st_local("content", st_global("r(content)"))
 
-    _gs_field, content(`"`content'"') key("title")
-    local title `"`r(value)'"'
-    _gs_field, content(`"`content'"') key("sheets")
-    local sheets_list `"`r(value)'"'
+    _gs_field, content(`"`macval(content)'"') key("title")
+    mata: st_local("title", st_global("r(value)"))
+    _gs_field, content(`"`macval(content)'"') key("sheets")
+    mata: st_local("sheets_list", st_global("r(value)"))
 
     display as result _n "[googlesheets ping]"
     display as text   `"  spreadsheet: `macval(spreadsheet)'"'
@@ -55,8 +55,8 @@ program define googlesheets_ping, rclass
     display as text   `"  auth path:   `macval(client_json)'"'
     display as text   `"  token cache: `macval(token_json)'"'
 
-    return local title       `"`title'"'
-    return local sheets      `"`sheets_list'"'
+    return local title       `"`macval(title)'"'
+    return local sheets      `"`macval(sheets_list)'"'
     return local client_json `"`client_json'"'
     return local token_json  `"`token_json'"'
 end

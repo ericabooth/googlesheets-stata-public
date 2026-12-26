@@ -1,5 +1,5 @@
 {smcl}
-{* *! googlesheets v0.1.9  2026-12-27}{...}
+{* *! googlesheets v0.1.10  2026-12-27}{...}
 {cmd:help googlesheets}{...}
 {viewerjumpto "Syntax"      "googlesheets##syntax"}{...}
 {viewerjumpto "Subcommands" "googlesheets##subcommands"}{...}
@@ -109,11 +109,13 @@ text.  A string such as {bf:"00123"} keeps its leading zeros, and {bf:"1e5"} or
 date.  (Each string cell is sent with Sheets' leading-apostrophe "store as
 text" marker, which Sheets does not display.)  Numeric variables with value
 labels are written as their labels, kept as text, so a label such as {bf:1-4} does not
-become a date; date variables are written as their displayed
+become a date (a label that is itself a number, such as {bf:2020}, is written as a
+number); date variables are written as their displayed
 dates ({bf:05jul2026}).  A missing value is a blank cell; an extended missing value is
 written as its code ({bf:.a}).  A
 {cmd:float} variable is written at float precision: 3.58 is sent
-as 3.58, not as 3.5799999, the digits of its binary value.  Without
+as 3.58, not as 3.5799999, the digits of its binary value.  A number of 10^16 or
+more, or smaller than 0.00001 in size, is sent with 12 significant digits.  Without
 {cmd:append}, {cmd:export} writes over the cells from {cmd:range()} on and
 leaves any extra rows of a longer earlier export in place; {cmd:replace} is
 accepted and changes nothing.{p_end}

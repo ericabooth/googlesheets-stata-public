@@ -1,4 +1,4 @@
-*! googlesheets_export v0.1.5  2026-12-27
+*! googlesheets_export v0.1.6  2026-12-27
 *! The column types go to the helper with the data, so a string variable stays
 *! text in the Sheet ("00123" keeps its leading zeros).
 *! Export the current Stata dataset to a Google Sheet range.
@@ -97,14 +97,14 @@ program define googlesheets_export
 
     googlesheets_runpy, args(`"`argjson'"') `verbose'
     if "`r(status)'" != "ok" {
-        display as error "googlesheets export: `r(error)' -- `r(message)'"
+        mata: errprintf("%s\n", "googlesheets export: " + st_global("r(error)") + " -- " + st_global("r(message)"))
         exit 198
     }
-    local content `"`r(content)'"'
-    _gs_field, content(`"`content'"') key("updatedRange")
-    local updated `"`r(value)'"'
-    _gs_field, content(`"`content'"') key("updatedCells")
-    local cells `"`r(value)'"'
+    mata: st_local("content", st_global("r(content)"))
+    _gs_field, content(`"`macval(content)'"') key("updatedRange")
+    mata: st_local("updated", st_global("r(value)"))
+    _gs_field, content(`"`macval(content)'"') key("updatedCells")
+    mata: st_local("cells", st_global("r(value)"))
 
     display as result _n "[googlesheets export]"
     display as text   `"  spreadsheet: `macval(using)'"'

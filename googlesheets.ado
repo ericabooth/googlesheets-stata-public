@@ -1,5 +1,8 @@
-*! googlesheets v0.1.9  2026-12-27
+*! googlesheets v0.1.10  2026-12-27
 * Versions
+*   0.1.10 2026-12-27  export of one variable clears the cell of a missing value;
+*                      spreadsheet and tab names may contain $ and a backtick;
+*                      PLUS may start with ~
 *   0.1.9  2026-12-27  import reads decimals in double precision and keeps blank
 *                      rows; export writes value labels as text; format changes
 *                      only the attributes named; since() takes a header such as 2024

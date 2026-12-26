@@ -1,4 +1,4 @@
-*! googlesheets_list v0.1.1  2026-11-09
+*! googlesheets_list v0.1.2  2026-12-27
 *! List the sheets (tabs) in a Google Sheet.
 *!   googlesheets list, spreadsheet("<id-or-url>") [keyfile() tokenfile() verbose]
 *! Returns:
@@ -32,16 +32,16 @@ program define googlesheets_list, rclass
 
     googlesheets_runpy, args(`"`argjson'"') `verbose'
     if "`r(status)'" != "ok" {
-        display as error "googlesheets list: `r(error)' -- `r(message)'"
+        mata: errprintf("%s\n", "googlesheets list: " + st_global("r(error)") + " -- " + st_global("r(message)"))
         exit 198
     }
-    local content `"`r(content)'"'
-    _gs_field, content(`"`content'"') key("sheets")
-    local sheets `"`r(value)'"'
+    mata: st_local("content", st_global("r(content)"))
+    _gs_field, content(`"`macval(content)'"') key("sheets")
+    mata: st_local("sheets", st_global("r(value)"))
 
     display as result _n "[googlesheets list]"
     display as text   `"  spreadsheet: `macval(spreadsheet)'"'
     display as text   `"  tabs: `macval(sheets)'"'
 
-    return local sheets `"`sheets'"'
+    return local sheets `"`macval(sheets)'"'
 end

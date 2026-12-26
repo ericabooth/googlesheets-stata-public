@@ -1,4 +1,4 @@
-*! _gs_field v0.1.1  2026-08-16
+*! _gs_field v0.1.2  2026-12-27
 *! CONTENT() is optional: an empty blob returns an empty value.
 *! Extract `key=value' from a content blob returned by googlesheets_runpy.
 *! INTERNAL helper.  Used by every googlesheets_* subcommand that needs
@@ -19,26 +19,27 @@ version 17.0
     * which now diagnoses that upstream.
     syntax , KEY(string) [ CONTENT(string) ]
 
-    local _val ""
-    local _nl = char(10)
-    local _rest `"`content'"'
-    while `"`_rest'"' != "" {
-        local _pos = strpos(`"`_rest'"', "`_nl'")
-        if `_pos' > 0 {
-            local _line = substr(`"`_rest'"', 1, `_pos' - 1)
-            local _rest = substr(`"`_rest'"', `_pos' + 1, .)
-        }
-        else {
-            local _line `"`_rest'"'
-            local _rest ""
-        }
-        local _eqpos = strpos(`"`_line'"', "=")
-        if `_eqpos' > 0 {
-            local _k = substr(`"`_line'"', 1, `_eqpos' - 1)
-            if `"`_k'"' == `"`key'"' {
-                local _val = substr(`"`_line'"', `_eqpos' + 1, .)
-            }
+    * In Mata, so that a $ or a backtick in a title is not read as a macro.
+    mata: st_local("_val", _gs_field_m(st_local("content"), st_local("key")))
+    return local value `"`macval(_val)'"'
+end
+
+mata:
+// The text after the first "=" on the last line that starts with key=.
+string scalar _gs_field_m(string scalar content, string scalar key)
+{
+    real scalar p, i
+    string scalar val
+    string rowvector lines
+
+    val = ""
+    lines = tokens(content, char(10))
+    for (i = 1; i <= cols(lines); i++) {
+        p = strpos(lines[i], "=")
+        if (p > 0) {
+            if (substr(lines[i], 1, p - 1) == key) val = substr(lines[i], p + 1, .)
         }
     }
-    return local value `"`_val'"'
+    return(val)
+}
 end

@@ -1,4 +1,4 @@
-*! googlesheets_runpy v0.1.3  2026-12-25
+*! googlesheets_runpy v0.1.4  2026-12-27
 *! With verbose, the helper also writes its full payload next to the result file,
 *! and the arguments file is kept there too, so the printed command can be run
 *! again in a terminal.
@@ -28,6 +28,10 @@ program define googlesheets_runpy, rclass
         exit 601
     }
     local helper "`r(fn)'"
+    * PLUS can start with ~ (the default on Linux), which a quoted shell
+    * argument does not expand
+    _gs_expandtilde, path(`"`helper'"')
+    local helper `"`r(path)'"'
 
     tempfile outjson
     tempname gsfh
@@ -73,19 +77,15 @@ program define googlesheets_runpy, rclass
     local _content ""
     file read `jh' line
     while r(eof) == 0 {
-        if "`_content'" == "" {
-            local _content `"`line'"'
-        }
-        else {
-            local _content `"`_content'`=char(10)'`line'"'
-        }
+        * in Mata, so that a $ or a backtick in a title is kept
+        mata: st_local("_content", st_local("_content") + (st_local("_content") == "" ? "" : char(10)) + st_local("line"))
         file read `jh' line
     }
     file close `jh'
 
     if "`verbose'" != "" {
         display as text "[googlesheets] result content:"
-        display as text `"`_content'"'
+        display as text `"`macval(_content)'"'
     }
 
     * A healthy helper always writes at least a `status=' line -- on success
@@ -96,7 +96,7 @@ program define googlesheets_runpy, rclass
     * error.  Diagnose it here.  Otherwise the empty string flows into the
     * _gs_field calls below and the command aborts with the opaque, misleading
     * "option content() required".
-    if strtrim(`"`_content'"') == "" {
+    if strtrim(`"`macval(_content)'"') == "" {
         display as error "googlesheets: the Python helper returned no output, so the command could not run."
         display as error "  This is a setup issue on this machine, not a spreadsheet error.  Check, in order:"
         display as error `"    1. A working Python: run  `PY' --version  in a terminal (Stata used `PY')."'
@@ -108,13 +108,16 @@ program define googlesheets_runpy, rclass
     }
 
     * Extract the three universal status fields from the in-memory copy.
-    _gs_field, content(`"`_content'"') key("status")
-    return local status  `"`r(value)'"'
-    _gs_field, content(`"`_content'"') key("message")
-    return local message `"`r(value)'"'
-    _gs_field, content(`"`_content'"') key("error")
-    return local error   `"`r(value)'"'
+    _gs_field, content(`"`macval(_content)'"') key("status")
+    mata: st_local("_v", st_global("r(value)"))
+    return local status `"`macval(_v)'"'
+    _gs_field, content(`"`macval(_content)'"') key("message")
+    mata: st_local("_v", st_global("r(value)"))
+    return local message `"`macval(_v)'"'
+    _gs_field, content(`"`macval(_content)'"') key("error")
+    mata: st_local("_v", st_global("r(value)"))
+    return local error `"`macval(_v)'"'
 
-    return local content `"`_content'"'
+    return local content `"`macval(_content)'"'
     return local helper  `"`helper'"'
 end

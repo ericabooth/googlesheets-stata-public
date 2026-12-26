@@ -1,4 +1,4 @@
-*! googlesheets_format v0.1.1  2026-11-09
+*! googlesheets_format v0.1.2  2026-12-27
 *! range() may name its own tab in A1 notation ('Auto'!A1:B2).
 *! Apply cell formatting (background colour, font, weight, number format)
 *! to a range in a Google Sheet.
@@ -86,7 +86,7 @@ program define googlesheets_format
 
     googlesheets_runpy, args(`"`argjson'"') `verbose'
     if "`r(status)'" != "ok" {
-        display as error "googlesheets format: `r(error)' -- `r(message)'"
+        mata: errprintf("%s\n", "googlesheets format: " + st_global("r(error)") + " -- " + st_global("r(message)"))
         exit 198
     }
 
