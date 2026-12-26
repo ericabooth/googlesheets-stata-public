@@ -1,4 +1,4 @@
-*! googlesheets_import v0.1.6  2026-12-27
+*! googlesheets_import v0.1.7  2026-12-27
 *! Import a range of cells from a Google Sheet into the current Stata
 *! dataset.  Modelled on `import excel using ...'.
 *!
@@ -83,6 +83,9 @@ program define googlesheets_import, rclass
     if "`range'" != "" {
         file write `h' `","' _n `"  "range":"`macval(rg)'""'
     }
+    if "`firstrow'" != "" {
+        file write `h' `","' _n `"  "header_row":true"'
+    }
     if `tail' > 0     {
         file write `h' `","' _n `"  "tail":`macval(tail)'"'
     }
@@ -120,7 +123,12 @@ program define googlesheets_import, rclass
     * Load via import delimited.  Stata's option is varnames(#) -- 1 for
     * "row 1 holds variable names", "nonames" for "every row is data".
     local _vn = cond("`firstrow'" != "", "varnames(1)", "varnames(nonames)")
-    local _sa = cond("`stringall'" != "", "stringcols(_all)", "")
+    * Columns of text with more digits than a double holds stay text.
+    _gs_field, content(`"`macval(content)'"') key("text_cols")
+    local _tc "`r(value)'"
+    local _sa ""
+    if "`_tc'" != ""       local _sa "stringcols(`_tc')"
+    if "`stringall'" != "" local _sa "stringcols(_all)"
     preserve
     quietly import delimited using `"`dataout'"', delimiter(tab) bindquote(strict) encoding("utf-8") asdouble `_vn' `_sa' clear
     restore, not

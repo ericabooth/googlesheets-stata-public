@@ -1,5 +1,5 @@
 {smcl}
-{* *! googlesheets v0.1.10  2026-12-27}{...}
+{* *! googlesheets v0.1.11  2026-12-27}{...}
 {cmd:help googlesheets}{...}
 {viewerjumpto "Syntax"      "googlesheets##syntax"}{...}
 {viewerjumpto "Subcommands" "googlesheets##subcommands"}{...}
@@ -100,8 +100,10 @@ the Sheet has been read, so a failed read leaves them in place.  With
 {cmd:import delimited} does by default (a header {bf:Timestamp} becomes the
 variable {bf:timestamp}).  {cmd:since()} still takes the header text as it
 appears in the Sheet.  Decimals are read in double precision, and a blank row
-between two filled rows becomes an observation with missing values.  {cmd:stringall} reads every column as a string, which
-keeps the leading zeros of a ZIP code.{p_end}
+between two filled rows becomes an observation with missing values.  Text cells that look like numbers become
+numbers, so {bf:00501} becomes 501; {cmd:stringall} reads every column as a string,
+which keeps the leading zeros of a ZIP code.  A column of text with 16 or more digits,
+such as a long ID, stays text when a number would not hold every digit.{p_end}
 
 {phang}{ul:export} writes numeric variables as numbers and string variables as
 text.  A string such as {bf:"00123"} keeps its leading zeros, and {bf:"1e5"} or
@@ -114,8 +116,9 @@ number); date variables are written as their displayed
 dates ({bf:05jul2026}).  A missing value is a blank cell; an extended missing value is
 written as its code ({bf:.a}).  A
 {cmd:float} variable is written at float precision: 3.58 is sent
-as 3.58, not as 3.5799999, the digits of its binary value.  A number of 10^16 or
-more, or smaller than 0.00001 in size, is sent with 12 significant digits.  Without
+as 3.58, not as 3.5799999, the digits of its binary value.  Other numbers are sent with
+the digits that {help export delimited} writes: up to 16 decimals, and 12 significant
+digits when the number is 10^16 or more, or less than 0.0001, in size.  Without
 {cmd:append}, {cmd:export} writes over the cells from {cmd:range()} on and
 leaves any extra rows of a longer earlier export in place; {cmd:replace} is
 accepted and changes nothing.{p_end}
@@ -141,7 +144,7 @@ that you name are changed; other formatting in the cells stays.{p_end}
 {phang}Every subcommand accepts these common options:{p_end}
 {p2colset 9 25 27 2}{...}
 {p2col :{cmd:keyfile(}{it:path}{cmd:)}}OAuth Desktop client JSON (overrides {cmd:$GS_CLIENT}); without either one, {cmd:googlesheets} looks for {bf:.config/stata-googlesheets/client.json} in your home folder ({bf:%APPDATA%\stata-googlesheets\client.json} on Windows){p_end}
-{p2col :{cmd:tokenfile(}{it:path}{cmd:)}}OAuth token cache file (overrides {cmd:$GS_TOKEN}){p_end}
+{p2col :{cmd:tokenfile(}{it:path}{cmd:)}}OAuth token cache file (overrides {cmd:$GS_TOKEN}); the sign-in writes it, and stops if that name belongs to the client JSON or to another file that is not a token file{p_end}
 {p2col :{cmd:verbose}}echo the underlying Python invocation + Sheets API result; the helper also writes its full reply, with any Python traceback, to a {bf:.json} file next to its result file (the path is printed). The arguments file, and for {cmd:export} the data sent, stay in the temporary folder, so you can run the printed command again in a terminal; delete them when you are done{p_end}
 {p2colreset}{...}
 

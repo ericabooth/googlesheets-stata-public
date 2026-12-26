@@ -1,5 +1,9 @@
-*! googlesheets v0.1.10  2026-12-27
+*! googlesheets v0.1.11  2026-12-27
 * Versions
+*   0.1.11 2026-12-27  export writes every digit of a float; import keeps text of
+*                      16 or more digits as text when a number would not hold
+*                      every digit; the sign-in stops when tokenfile() names a
+*                      file that is not a token file
 *   0.1.10 2026-12-27  export of one variable clears the cell of a missing value;
 *                      spreadsheet and tab names may contain $ and a backtick;
 *                      PLUS may start with ~

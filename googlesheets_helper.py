@@ -201,6 +201,8 @@ def get_credentials(client_json: str, token_json: str):
             from google.oauth2 import service_account
             return service_account.Credentials.from_service_account_info(info, scopes=SCOPES)
 
+    _check_token_file(client_json, token_json)
+
     creds = None
     if token_json and Path(token_json).exists():
         try:
@@ -238,6 +240,27 @@ def get_credentials(client_json: str, token_json: str):
     )
     _save_token(creds, token_json)
     return creds
+
+
+def _check_token_file(client_json: str, token_json: str) -> None:
+    """The sign-in writes token_json.  Stop when that name belongs to the
+    client JSON or to any other file that is not a token file."""
+    if not token_json or not os.path.exists(token_json):
+        return
+    if client_json and os.path.exists(client_json) and os.path.samefile(client_json, token_json):
+        raise ValueError(
+            f"the token file and the client JSON are the same file ({token_json}).  "
+            "Name another file with tokenfile() or the global GS_TOKEN.")
+    try:
+        with open(token_json, encoding="utf-8") as f:
+            text = f.read()
+        info = json.loads(text) if text.strip() else {"token": ""}
+    except (OSError, ValueError):
+        info = None
+    if not (isinstance(info, dict) and ("token" in info or "refresh_token" in info)):
+        raise ValueError(
+            f"{token_json} exists and is not a token file, so it is left as it is.  "
+            "Name another file with tokenfile() or the global GS_TOKEN, or delete it.")
 
 
 def _save_token(creds, token_json: str) -> None:
@@ -390,6 +413,19 @@ def cmd_read_range(args, sheets, drive):
     if tail and tail > 0 and len(values) > 1:
         values = [values[0]] + values[1:][-int(tail):]
 
+    # Text such as "123456789012345678" has more digits than a double holds.
+    # Name its columns (1 = first), so that Stata reads them as text.
+    text_cols = set()
+    for row in (values[1:] if args.get("header_row") else values):
+        for j, c in enumerate(row):
+            if isinstance(c, str) and re.fullmatch(r"\s*[+-]?\d{16,}\s*", c):
+                try:
+                    exact = int(float(c)) == int(c)
+                except (OverflowError, ValueError):
+                    exact = False
+                if not exact:
+                    text_cols.add(j + 1)
+
     # Write the rows to a TSV path the caller passed in args.  Stata
     # picks the file up with `import delimited' to materialise the table
     # without parsing JSON.  We also write a tiny ncols/nrows summary
@@ -412,6 +448,7 @@ def cmd_read_range(args, sheets, drive):
         "nrows":         len(values),
         "ncols":         max((len(r) for r in values), default=0),
         "range":         resp.get("range"),
+        "text_cols":     " ".join(str(j) for j in sorted(text_cols)),
     }
 
 
