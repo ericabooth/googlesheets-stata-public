@@ -1,4 +1,4 @@
-*! googlesheets_export v0.1.4  2026-12-25
+*! googlesheets_export v0.1.5  2026-12-27
 *! The column types go to the helper with the data, so a string variable stays
 *! text in the Sheet ("00123" keeps its leading zeros).
 *! Export the current Stata dataset to a Google Sheet range.
@@ -50,14 +50,15 @@ program define googlesheets_export
         `=cond("`firstrow'" != "", "", "novarnames")' replace
 
     * One letter per variable, in dataset order: s = string, f = float,
-    * n = any other numeric.  The helper converts only the f and n columns
-    * to numbers.  export delimited writes a float with all the digits of its
+    * l = numeric with value labels (L if float), n = any other numeric.  The helper converts only the numeric
+    * columns to numbers.  export delimited writes a float with all the digits of its
     * binary value (3.58 is written 3.5799999), so the helper writes an f
     * value as the shortest decimal that gives back the same float (3.58).
     local ctypes ""
     foreach v of varlist _all {
         local _t : type `v'
         if substr("`_t'", 1, 3) == "str"  local ctypes "`ctypes's"
+        else if "`: value label `v''" != "" local ctypes = "`ctypes'" + cond("`_t'" == "float", "L", "l")
         else if "`_t'" == "float"         local ctypes "`ctypes'f"
         else                              local ctypes "`ctypes'n"
     }

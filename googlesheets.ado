@@ -1,5 +1,8 @@
-*! googlesheets v0.1.8  2026-12-25
+*! googlesheets v0.1.9  2026-12-27
 * Versions
+*   0.1.9  2026-12-27  import reads decimals in double precision and keeps blank
+*                      rows; export writes value labels as text; format changes
+*                      only the attributes named; since() takes a header such as 2024
 *   0.1.8  2026-12-25  export, append reports the number of cells written; with
 *                      verbose, the printed helper command can be run again;
 *                      addchart prints a note when names() is given
@@ -14,7 +17,7 @@
 *!
 *! Read, write, and structurally edit Google Sheets from Stata, the way
 *! `import excel' / `export excel' / `putexcel' work but against a Sheet
-*! identified by URL or spreadsheet ID.  Surgical placement of values
+*! identified by URL or spreadsheet ID.  Placement of values
 *! and matrices, on-demand cell formatting, sheet (tab) management, and
 *! filtered reads of Google Forms response sheets.
 *!

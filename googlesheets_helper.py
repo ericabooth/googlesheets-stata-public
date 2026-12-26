@@ -2,28 +2,6 @@
 """
 googlesheets_helper.py -- Python backend for the Stata `googlesheets` package.
 
-v0.1.8 (2026-12-25): append reports the number of cells written.
-
-v0.1.7 (2026-11-09): a float column from export is sent as the shortest
-decimal that gives back the same float (3.58, not 3.5799999); a range that
-names its own tab ('Auto'!A1:B2) is used as given; the <out>.json sidecar
-with the full payload is written only when the Stata side passes verbose.
-
-v0.1.6 (2026-11-09): spreadsheet URLs of the multi-account form
-/spreadsheets/u/N/d/<id> are parsed; a tab name that contains an apostrophe
-is written as 'Bob''s data' in A1 ranges; export keeps string columns as text
-(the Stata side sends the column types); add_chart rejects an unknown chart
-type instead of drawing a column chart.
-
-Portability (2026-08-16): Windows-safe venv re-exec (blocking child, not
-os.execv) and explicit encoding="utf-8" on every text file, so non-ASCII
-sheet titles and paths round-trip on Windows as they do on macOS/Linux.
-
-Paths (2026-09-21): a leading "~" in the client/token paths is expanded
-(Path() does not do this), and an uploaded Office file that was never
-converted to a native Sheet now gets a plain explanation instead of the
-API's "not supported for this document" 400.
-
 The Stata side writes a JSON args file, shells into this script with the args
 file as the first argument and an output file as the second, then reads the
 key=value reply the script writes back.  All Google Sheets / Drive API calls happen here.
@@ -122,9 +100,13 @@ def _ensure_libs(auto_install: bool) -> None:
     venv = _venv_dir()
     vpy  = _venv_python(venv)
 
-    # If we are already running inside our own venv but imports still
-    # failed, the venv is broken -- nuke and rebuild.
-    in_our_venv = (Path(sys.executable).resolve() == vpy.resolve()) if vpy.exists() else False
+    # If we are already running inside our own venv but imports still failed,
+    # its libraries are installed again, once.  sys.prefix names the venv; the
+    # interpreter path does not, because the venv links to the system Python.
+    in_our_venv = Path(sys.prefix).resolve() == venv.resolve()
+    if in_our_venv and os.environ.get("GS_VENV_REBUILT"):
+        raise RuntimeError(f"The Google libraries cannot be loaded from {venv}.  "
+                           "Delete that folder and run the command again.")
 
     if vpy.exists() and not in_our_venv:
         # Re-exec into venv; deps may already be installed there.
@@ -154,6 +136,7 @@ def _ensure_libs(auto_install: bool) -> None:
     )
 
     # Re-exec into the venv with the same args.
+    os.environ["GS_VENV_REBUILT"] = "1"
     _reexec_into(vpy)
 
 
@@ -389,14 +372,16 @@ def cmd_read_range(args, sheets, drive):
     if since and values:
         col_spec  = since.get("column")
         threshold = since.get("value")
-        header = values[0] if values else []
-        try:
+        # A header cell with that text comes first, so a column headed 2024 is
+        # found by its name; otherwise a whole number is a 0-based position.
+        header = values[0]
+        names = [str(c) for c in header]
+        if col_spec in names:
+            col_idx = names.index(col_spec)
+        elif str(col_spec).isdigit() and int(col_spec) < max(len(r) for r in values):
             col_idx = int(col_spec)
-        except (TypeError, ValueError):
-            try:
-                col_idx = header.index(col_spec)
-            except ValueError:
-                raise ValueError(f"since(column='{col_spec}'): column not found in header row")
+        else:
+            raise ValueError(f"since(column='{col_spec}'): column not found in header row")
         body = [row for row in values[1:]
                 if len(row) > col_idx and _since_ge(row[col_idx], threshold)]
         values = [header] + body
@@ -415,9 +400,12 @@ def cmd_read_range(args, sheets, drive):
         with open(data_out, "w", newline="", encoding="utf-8") as f:
             w = csv.writer(f, delimiter="\t", lineterminator="\n",
                             quoting=csv.QUOTE_MINIMAL)
+            # Google leaves out the empty cells at the end of a row.  Fill the
+            # rows up, so that a blank row inside the table stays an observation.
+            width = max((len(r) for r in values), default=0)
             for row in values:
                 # Coerce non-string cells to strings; preserve numeric form.
-                w.writerow(["" if c is None else c for c in row])
+                w.writerow(["" if c is None else c for c in row] + [""] * (width - len(row)))
 
     return {
         "data_out_path": data_out or "",
@@ -436,7 +424,8 @@ def _read_values_from_args(args):
         raise ValueError("write/append: provide values[] or data_in_path.")
     import csv
     # col_types (sent by googlesheets export): one letter per column, "s" for
-    # a Stata string variable and "n" for a numeric one.  Only numeric columns
+    # a Stata string variable, "l" for a numeric one with value labels ("L" if
+    # it is a float), "f" for a float, and "n" for any other numeric one.  Only numeric columns
     # are turned into numbers.  A string column keeps its text: under
     # USER_ENTERED a value such as "00123" or "1e5" would otherwise be parsed
     # by Sheets as a number, so it is sent with a leading apostrophe, which
@@ -476,6 +465,13 @@ def _read_values_from_args(args):
                 return int(out) if out.is_integer() and "e" not in s and abs(out) < 2**53 else out
         return v
 
+    def _as_label(c, is_float):
+        # A value label is text: "1-4" or "007" must not become a date or 7.
+        # A plain number (an unlabelled value, or a label such as 2020) stays one.
+        if re.fullmatch(r"-?(0|[1-9]\d*)?(\.\d+)?(e[+-]?\d+)?", c) and re.search(r"\d", c):
+            return _as_float32(c) if is_float else _as_number(c)
+        return _as_text(c)
+
     rows = []
     with open(data_in, "r", newline="", encoding="utf-8") as f:
         for i, row in enumerate(csv.reader(f, delimiter="\t")):
@@ -487,6 +483,8 @@ def _read_values_from_args(args):
                     out.append(_as_number(c))
                 elif (i == 0 and header_row) or (j < len(col_types) and col_types[j] == "s"):
                     out.append(_as_text(c))
+                elif j < len(col_types) and col_types[j] in "lL":
+                    out.append(_as_label(c, col_types[j] == "L"))
                 elif j < len(col_types) and col_types[j] == "f":
                     out.append(_as_float32(c))
                 else:
@@ -699,8 +697,8 @@ def cmd_format_range(args, sheets, drive):
         fields.append("userEnteredFormat.horizontalAlignment")
     if "wrapStrategy" in cell_format:
         fields.append("userEnteredFormat.wrapStrategy")
-    if text_format:
-        fields.append("userEnteredFormat.textFormat")
+    # Name each text attribute, so that bold does not reset the font or color.
+    fields += ["userEnteredFormat.textFormat." + k for k in text_format]
     req = {
         "repeatCell": {
             "range": grid_range,

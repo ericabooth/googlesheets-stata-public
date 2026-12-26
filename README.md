@@ -33,7 +33,7 @@ googlesheets addsheet,    spreadsheet("...") title("New tab")
 
 - **No CSV round-trip.** Stata reads and writes the Sheet directly, so you do not download and re-upload files by hand.
 - **Form data, filtered before import.** `since(Timestamp=2026-01-01)` and `tail(50)` pull just the new or most-recent rows from a Google Forms response sheet, which helps when the full responses tab has thousands of rows.
-- **Brand-styled output in one step.** `format ... bgcolor("#...") font("Montserrat") bold` applies the same brand styling you'd otherwise click through manually.
+- **Styling from the do-file.** `format ... bgcolor("#...") font("Montserrat") bold` applies the cell styling that you would otherwise set by hand.
 
 ## Install
 
@@ -49,8 +49,6 @@ To install the development version from this repository instead:
 net install googlesheets, from("https://raw.githubusercontent.com/ericabooth/googlesheets-stata-public/main/") replace
 help googlesheets
 ```
-
-The package ships `googlesheets.pkg` and `stata.toc` so Stata's installer picks up the ado files, the Python helper, and the helpfile in one call. No manual `adopath` step is needed.
 
 ## One-time auth setup
 
@@ -73,13 +71,13 @@ The package uses an **OAuth Desktop client** so calls run as your own Google ide
 
    On **macOS** the profile is usually stored at `/Users/yourname/Documents/Stata/ado/personal/profile.do`. If you don't have one, create it. On **Windows** it goes in the same folder as the Stata executable (see `help profile`).
 
-   The minimal addition is one line:
+   Add this line:
    ```stata
    global GS_CLIENT "/Users/yourname/.config/stata-googlesheets/client.json"
    ```
    Use the full path rather than one starting with `~`: operating systems, Stata versions and Python treat `~` differently. (googlesheets expands a leading `~` itself as a safety net, but a full path works everywhere.)
 
-   Or, on macOS, if you keep the JSON in Google Drive so it's the same on every machine, find the Google Drive for desktop folder under `~/Library/CloudStorage`. On Linux or Windows (where the Drive letter varies), give the full path as in the one-line form above.
+   Or, on macOS, if you keep the JSON in Google Drive so it's the same on every machine, find the Google Drive for desktop folder under `~/Library/CloudStorage`. On Linux or Windows (where the Drive letter varies), give the full path as above.
    ```stata
    if "`c(os)'" == "MacOSX" | strpos("`c(machine_type)'", "Mac") {
        local _gd_base "/Users/`c(username)'/Library/CloudStorage"
@@ -135,7 +133,7 @@ googlesheets import using "..." , sheet("Form Responses 1") firstrow clear ///
     since(Timestamp=2026-01-01)
 ```
 
-`since(column=value)` keeps rows where the named column is `>=` the value. `column` is the header text as it appears in row 1 of the Sheet, or a 0-based column number. When both sides parse as numbers they are compared as numbers, and when both parse as dates or date-times they are compared as date-times; otherwise they are compared as text. The filter therefore stays correct when Google returns a timestamp with an unpadded hour (e.g. `2026-07-04 9:00:00`).
+`since(column=value)` keeps rows where the named column is `>=` the value. `column` is the header text as it appears in row 1 of the Sheet, or, if no header matches, a 0-based column number. When both sides parse as numbers they are compared as numbers, and when both parse as dates or date-times they are compared as date-times; otherwise they are compared as text. The filter therefore stays correct when Google returns a timestamp with an unpadded hour (e.g. `2026-07-04 9:00:00`).
 
 ### Create a fresh spreadsheet from Stata
 
@@ -187,17 +185,20 @@ googlesheets addchart using "..." , sheet("Auto") type(donut)      ///
     targetsheet("Auto") anchor(D2)
 ```
 
-Charts use the Sheets default theme unless you pass `colors("...|...")`. Pie and donut charts ignore `colors()` and `header`; Google Sheets chooses their slice colors.
+Charts use the Sheets default theme unless you pass `colors("...|...")`. Pie and donut charts use only the first `series()` range and ignore `colors()` and `header`; Google Sheets chooses their slice colors.
 
 ### Full worked example with `sysuse auto`
 
-[test_googlesheets.do](test_googlesheets.do), in this repository, is an end-to-end exercise of about 210 lines using Stata's built-in `auto` dataset: it builds a fresh tab, brands the header, drops a correlation matrix off to the side, inserts four charts (column / scatter / bar / donut), reads the Sheet back, and tears the tab down. Set `$GS_CLIENT` and `$GS_TEST_SHEET` and run it against any Sheet you own.
+[test_googlesheets.do](test_googlesheets.do), in this repository, is an end-to-end exercise of about 210 lines using Stata's built-in `auto` dataset: it builds a fresh tab, brands the header, drops a correlation matrix off to the side, inserts four charts (column / scatter / bar / donut), reads the Sheet back, and deletes the tab. Set `$GS_CLIENT` and `$GS_TEST_SHEET` and run it against any Sheet you own.
 
 ## Behaviour to know about
 
 - **`import` needs `clear` when data are in memory**, as `import excel` does. Without it the command stops with error 4 ("no; data in memory would be lost"). The data in memory are replaced only after the Sheet has been read. With `firstrow`, variable names are lowercased, as `import delimited` does by default (`Timestamp` becomes `timestamp`). `import` stores `r(N)`, `r(k)`, `r(spreadsheet)` and `r(sheet)`.
-- **`export` keeps string variables as text.** Numeric variables are written as numbers; a string variable such as a ZIP code `"00123"` keeps its leading zeros, and `"1e5"` or `"2026-01-01"` is stored as typed. A formula stored in a string variable (`=SUM(...)`) is also written as text, not evaluated; use `put ..., formula()` to place a live formula. Numeric variables with value labels are written as their labels, and date variables as their displayed dates (`05jul2026`).
-- **Floats keep their displayed precision.** A `float` variable is sent at float precision (3.58, not 3.5799999).
+- **`export` keeps string variables as text.** Numeric variables are written as numbers; a string variable such as a ZIP code `"00123"` keeps its leading zeros, and `"1e5"` or `"2026-01-01"` is stored as typed. A formula stored in a string variable (`=SUM(...)`) is also written as text, not evaluated; use `put ..., formula()` to place a live formula. Numeric variables with value labels are written as their labels, kept as text, so a label such as `1-4` does not become a date. Date variables are written as their displayed dates (`05jul2026`).
+- **Precision.** `export` sends a `float` variable at float precision (3.58, not 3.5799999). `import` reads decimals in double precision.
+- **Blank rows.** `import` keeps a blank row between two filled rows as an observation with missing values.
+- **`format` changes only the attributes that you name**; other formatting in the cells stays.
+- **`deletesheet` deletes the tab and everything on it.**
 - **`format ..., range()`** may name its own tab (`'Auto'!A1:B2`); it is used as given.
 - **`verbose`** prints the helper command and its result, and has the helper write its full reply (with any Python traceback) to a `.json` file next to its result file. The arguments file, and for `export` the data sent, stay there too, so you can run the printed command again in a terminal; delete them when you are done. Without `verbose` no such file is left in the temporary folder.
 - **`put ..., matrix()` writes missing values as blank cells**, clearing whatever was in them. `value(.)` blanks a single cell.

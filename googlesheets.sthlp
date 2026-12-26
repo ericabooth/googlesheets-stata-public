@@ -1,5 +1,5 @@
 {smcl}
-{* *! googlesheets v0.1.8  2026-12-25}{...}
+{* *! googlesheets v0.1.9  2026-12-27}{...}
 {cmd:help googlesheets}{...}
 {viewerjumpto "Syntax"      "googlesheets##syntax"}{...}
 {viewerjumpto "Subcommands" "googlesheets##subcommands"}{...}
@@ -28,7 +28,7 @@
 {p2col :{cmd:ping}}confirm OAuth + API access against a target spreadsheet{p_end}
 {p2col :{cmd:create}}create a new spreadsheet in the user's Drive (returns its id / URL){p_end}
 {p2col :{cmd:addsheet}}add a new tab{p_end}
-{p2col :{cmd:deletesheet}}delete a tab by title{p_end}
+{p2col :{cmd:deletesheet}}delete a tab, with everything on it, by title{p_end}
 {p2col :{cmd:renamesheet}}rename a tab{p_end}
 {p2colreset}{...}
 
@@ -99,7 +99,8 @@ the Sheet has been read, so a failed read leaves them in place.  With
 {cmd:firstrow}, row 1 becomes the variable names; they are lowercased, as
 {cmd:import delimited} does by default (a header {bf:Timestamp} becomes the
 variable {bf:timestamp}).  {cmd:since()} still takes the header text as it
-appears in the Sheet.  {cmd:stringall} reads every column as a string, which
+appears in the Sheet.  Decimals are read in double precision, and a blank row
+between two filled rows becomes an observation with missing values.  {cmd:stringall} reads every column as a string, which
 keeps the leading zeros of a ZIP code.{p_end}
 
 {phang}{ul:export} writes numeric variables as numbers and string variables as
@@ -107,8 +108,10 @@ text.  A string such as {bf:"00123"} keeps its leading zeros, and {bf:"1e5"} or
 {bf:"2026-01-01"} is stored as typed rather than converted to a number or a
 date.  (Each string cell is sent with Sheets' leading-apostrophe "store as
 text" marker, which Sheets does not display.)  Numeric variables with value
-labels are written as their labels, and date variables as their displayed
-dates ({bf:05jul2026}), as {cmd:export delimited} does.  A
+labels are written as their labels, kept as text, so a label such as {bf:1-4} does not
+become a date; date variables are written as their displayed
+dates ({bf:05jul2026}).  A missing value is a blank cell; an extended missing value is
+written as its code ({bf:.a}).  A
 {cmd:float} variable is written at float precision: 3.58 is sent
 as 3.58, not as 3.5799999, the digits of its binary value.  Without
 {cmd:append}, {cmd:export} writes over the cells from {cmd:range()} on and
@@ -126,11 +129,12 @@ title, and {cmd:header} marks the first row of {cmd:domain()} and
 {cmd:series()} as labels rather than data.  Google Sheets takes a series'
 legend label from its header cell: start {cmd:domain()} and {cmd:series()} at
 the header row and add {cmd:header}.  {cmd:names()} is accepted but not
-used, and the command prints a note that says so.  Pie and donut charts ignore {cmd:colors()} and {cmd:header}; Google
+used, and the command prints a note that says so.  Pie and donut charts use only the first range in {cmd:series()} and ignore {cmd:colors()}, {cmd:header}, {cmd:xlabel()}, and {cmd:ylabel()}; Google
 Sheets chooses their slice colors.{p_end}
 
 {phang}{ul:format} takes {cmd:range()} with or without a tab name; a range
-that names its own tab ({bf:'Auto'!A1:B2}) is used as given.{p_end}
+that names its own tab ({bf:'Auto'!A1:B2}) is used as given.  Only the attributes
+that you name are changed; other formatting in the cells stays.{p_end}
 
 {phang}Every subcommand accepts these common options:{p_end}
 {p2colset 9 25 27 2}{...}
@@ -254,7 +258,8 @@ sign-in screen.  Click {bf:Allow} once and the token is cached for later runs.{p
 {phang}{cmd}googlesheets addsheet, spreadsheet("$SS") title("Auto"){p_end}
 {phang}{cmd}googlesheets export using "$SS", sheet("Auto") firstrow(variables){p_end}
 
-{pstd}{cmd:firstrow(variables)} writes the Stata variable names as row 1 so
+{pstd}The {cmd:deletesheet} line removes any existing tab named Auto, with its
+contents, from that spreadsheet.  {cmd:firstrow(variables)} writes the Stata variable names as row 1 so
 the resulting Sheet has a real header.  Without it the data starts at row 1
 and the Sheet has no header.{p_end}
 
@@ -374,7 +379,7 @@ import only the new or most recent rows:{p_end}
 
 {pstd}{cmd:since(column=value)} keeps rows where the named column is greater
 than or equal to the value.  {it:column} is the header text in row 1 of the
-Sheet (as typed there, before any lowercasing) or a 0-based column number.
+Sheet (as typed there, before any lowercasing) or, if no header matches, a 0-based column number.
 When both sides parse as numbers they are compared as numbers; when both parse
 as dates or date-times (for example {bf:2026-01-01}, {bf:2026-07-04 9:00:00}, or
 {bf:7/4/2026}) they are compared as date-times; otherwise they are compared as
@@ -395,12 +400,11 @@ with {cmd:firstrow}; row 1 is always kept.{p_end}
 
 
 {marker tips}{...}
-{title:Tips, gotchas, and headless / scheduled runs}
+{title:Tips and scheduled runs}
 
 {phang}-- {ul:Tabs must exist before you write to them.}
 {cmd:googlesheets export} and {cmd:put} both fail if the target sheet doesn't exist.  Create
-it first with {cmd:googlesheets addsheet, spreadsheet("...") title("...")} (the helpfile examples
-above always do this).{p_end}
+it first with {cmd:googlesheets addsheet, spreadsheet("...") title("...")}, as in example 2.{p_end}
 
 {phang}-- {ul:Tab names are case-sensitive.}  {bf:Auto} and {bf:auto} are two
 different tabs.{p_end}
@@ -480,7 +484,6 @@ Booth, E. A., and E. Teas.  January 2027.
 
 {title:Author and license}
 
-{phang}Authored by Eric A. Booth, Sr Researcher, Texas 2036 (eric.a.booth@gmail.com), 2026.  MIT-licensed.  Built atop
-the Google Sheets API; this package is not affiliated with Google.{p_end}
+{phang}Authored by Eric A. Booth, Sr Researcher, Texas 2036 (eric.a.booth@gmail.com), 2026.  MIT-licensed.  This package is not affiliated with Google.{p_end}
 
 {phang}Thanks to Chen Samulsion, Marshall W. Garland, and Elizabeth Teas for debugging, review, and input.{p_end}

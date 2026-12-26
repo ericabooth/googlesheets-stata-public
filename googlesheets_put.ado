@@ -1,4 +1,4 @@
-*! googlesheets_put v0.1.3  2026-11-09
+*! googlesheets_put v0.1.4  2026-12-27
 *! A missing value in matrix(), or value(.), blanks the cell.
 *! Surgical placement of a single value, formula, or matrix into specific
 *! cells of a Google Sheet.  Modelled on Stata's `putexcel'.
@@ -40,15 +40,16 @@ program define googlesheets_put
         local nr = rowsof(`matrix')
         local nc = colsof(`matrix')
         if "`names'" != "" {
-            local _rn : rownames `matrix'
-            local _cn : colnames `matrix'
+            * Read the names from Mata: a name may contain spaces.
+            tempname _m
+            matrix `_m' = `matrix'
         }
         local rows_json "["
         if "`names'" != "" {
             * Header row: an empty corner cell, then the column names.
             local rows_json `"`macval(rows_json)'["""'
             forvalues j = 1/`nc' {
-                local _c : word `j' of `_cn'
+                mata: st_local("_c", st_matrixcolstripe("`_m'")[`j', 2])
                 _gs_jesc, raw(`"`macval(_c)'"')
                 mata: st_local("_rx", st_global("r(escaped)"))
                 local rows_json `"`macval(rows_json)',"`macval(_rx)'""'
@@ -61,7 +62,7 @@ program define googlesheets_put
             }
             local rows_json `"`macval(rows_json)'["'
             if "`names'" != "" {
-                local _r : word `i' of `_rn'
+                mata: st_local("_r", st_matrixrowstripe("`_m'")[`i', 2])
                 _gs_jesc, raw(`"`macval(_r)'"')
                 mata: st_local("_rx", st_global("r(escaped)"))
                 local rows_json `"`macval(rows_json)'"`macval(_rx)'","'

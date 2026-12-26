@@ -1,4 +1,4 @@
-*! googlesheets_import v0.1.4  2026-11-09
+*! googlesheets_import v0.1.5  2026-12-27
 *! Import a range of cells from a Google Sheet into the current Stata
 *! dataset.  Modelled on `import excel using ...'.
 *!
@@ -30,6 +30,11 @@ program define googlesheets_import, rclass
     if "`clear'" == "" & (_N > 0 | c(k) > 0 | c(changed)) {
         display as error "no; data in memory would be lost"
         exit 4
+    }
+
+    if `tail' < 0 {
+        display as error "googlesheets import: tail() must be a positive number of rows"
+        exit 198
     }
 
     googlesheets_auth, keyfile(`"`keyfile'"') tokenfile(`"`tokenfile'"')
@@ -116,7 +121,9 @@ program define googlesheets_import, rclass
     * "row 1 holds variable names", "nonames" for "every row is data".
     local _vn = cond("`firstrow'" != "", "varnames(1)", "varnames(nonames)")
     local _sa = cond("`stringall'" != "", "stringcols(_all)", "")
-    quietly import delimited using `"`dataout'"', delimiter(tab) bindquote(strict) `_vn' `_sa' clear
+    preserve
+    quietly import delimited using `"`dataout'"', delimiter(tab) bindquote(strict) encoding("utf-8") asdouble `_vn' `_sa' clear
+    restore, not
 
     display as result _n "[googlesheets import]"
     display as text   `"  spreadsheet: `macval(using)'"'
