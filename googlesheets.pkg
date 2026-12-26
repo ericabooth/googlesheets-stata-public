@@ -6,9 +6,9 @@ d the Google Sheets API. Its syntax follows import excel, export excel,
 d and putexcel. The subcommands are import, export, put, format, addchart,
 d list, ping, create, addsheet, deletesheet, and renamesheet. It needs a
 d one-time Google Cloud sign-in setup, which the help file describes; a
-d service-account key is also accepted. On its first run the command
-d creates its own Python environment and installs the Google client
-d libraries there.
+d service-account key is also accepted. On its first run, unless Python
+d already has the Google client libraries, the command creates its own
+d Python environment and installs them there.
 d
 d Requires: Stata 17+, Python 3 on PATH, an OAuth 2.0 Desktop client JSON
 d (one-time GCP setup; see README).  The package creates a private Python
