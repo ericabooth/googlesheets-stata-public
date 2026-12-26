@@ -1,14 +1,14 @@
 v 3
-d googlesheets. Read, write, and edit Google Sheets directly from Stata.
+d googlesheets: read, write, and edit Google Sheets directly from Stata
 d
-d googlesheets mirrors the import excel / export excel / putexcel family,
-d but reads and writes live Google Sheets through the Sheets API: placement
-d of values and matrices at named cells, cell formatting, sheet (tab)
-d management, and filtered reads of Google Forms response sheets.
-d
-d Subcommands:
-d   import, export, put, format, addchart, list, ping, create,
-d   addsheet, deletesheet, renamesheet.
+d googlesheets reads, writes, and formats Google Sheets from Stata through
+d the Google Sheets API. Its syntax follows import excel, export excel,
+d and putexcel. The subcommands are import, export, put, format, addchart,
+d list, ping, create, addsheet, deletesheet, and renamesheet. It needs a
+d one-time Google Cloud sign-in setup, which the help file describes; a
+d service-account key is also accepted. On its first run the command
+d creates its own Python environment and installs the Google client
+d libraries there.
 d
 d Requires: Stata 17+, Python 3 on PATH, an OAuth 2.0 Desktop client JSON
 d (one-time GCP setup; see README).  The package creates a private Python
